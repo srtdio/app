@@ -24,6 +24,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           mentions?: number
           unread?: number
@@ -49,6 +50,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           entry_created_at: string
           entry_id: string
@@ -80,6 +82,7 @@ export type Database = {
           position: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           asset_version_id: string
@@ -150,6 +153,7 @@ export type Database = {
           width: number | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_version_id: string
           created_at?: string
@@ -214,6 +218,7 @@ export type Database = {
           width: number | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_id: string
           duration_ms?: number | null
@@ -290,6 +295,7 @@ export type Database = {
           uploaded_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           current_version_id?: string | null
           deleted_at?: string | null
@@ -368,6 +374,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -419,6 +426,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -470,6 +478,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -521,6 +530,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -572,6 +582,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -623,6 +634,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -674,6 +686,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -725,6 +738,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -776,6 +790,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -827,6 +842,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -878,6 +894,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -929,6 +946,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -980,6 +998,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1031,6 +1050,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1082,6 +1102,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1133,6 +1154,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1184,6 +1206,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1235,6 +1258,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1286,6 +1310,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1337,6 +1362,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1388,6 +1414,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1439,6 +1466,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1490,6 +1518,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1541,6 +1570,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1592,6 +1622,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1643,6 +1674,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1694,6 +1726,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1745,6 +1778,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1796,6 +1830,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1847,6 +1882,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1898,6 +1934,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -1949,6 +1986,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -2000,6 +2038,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -2051,6 +2090,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -2096,6 +2136,7 @@ export type Database = {
           requested_by: string
           send_count: number
         }
+        ComputedFields: never
         Insert: {
           agency_email: string
           brand_name?: string | null
@@ -2149,6 +2190,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           brand_requirements?: string | null
           closed_at?: string | null
@@ -2224,6 +2266,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           cleared_at?: string
@@ -2266,6 +2309,7 @@ export type Database = {
           owner_user_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_group_id?: string | null
           channel_id: string
@@ -2308,6 +2352,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           hidden_at?: string
@@ -2351,6 +2396,7 @@ export type Database = {
           resolved_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           mark_type: string
@@ -2402,6 +2448,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           channel_id: string
@@ -2450,6 +2497,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           message_created_at: string
@@ -2497,7 +2545,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2507,6 +2555,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2520,7 +2569,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2543,7 +2592,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2584,7 +2633,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2594,6 +2643,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2607,7 +2657,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2630,7 +2680,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2656,7 +2706,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2666,6 +2716,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2679,7 +2730,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2702,7 +2753,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2728,7 +2779,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2738,6 +2789,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2751,7 +2803,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2774,7 +2826,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2800,7 +2852,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2810,6 +2862,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2823,7 +2876,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2846,7 +2899,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2872,7 +2925,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2882,6 +2935,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2895,7 +2949,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2918,7 +2972,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2944,7 +2998,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -2954,6 +3008,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -2967,7 +3022,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -2990,7 +3045,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3016,7 +3071,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3026,6 +3081,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3039,7 +3095,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3062,7 +3118,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3088,7 +3144,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3098,6 +3154,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3111,7 +3168,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3134,7 +3191,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3160,7 +3217,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3170,6 +3227,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3183,7 +3241,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3206,7 +3264,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3232,7 +3290,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3242,6 +3300,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3255,7 +3314,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3278,7 +3337,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3304,7 +3363,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3314,6 +3373,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3327,7 +3387,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3350,7 +3410,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3376,7 +3436,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3386,6 +3446,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3399,7 +3460,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3422,7 +3483,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3448,7 +3509,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3458,6 +3519,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3471,7 +3533,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3494,7 +3556,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3520,7 +3582,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3530,6 +3592,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3543,7 +3606,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3566,7 +3629,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3592,7 +3655,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3602,6 +3665,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3615,7 +3679,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3638,7 +3702,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3664,7 +3728,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3674,6 +3738,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3687,7 +3752,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3710,7 +3775,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3736,7 +3801,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3746,6 +3811,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3759,7 +3825,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3782,7 +3848,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3808,7 +3874,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3818,6 +3884,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3831,7 +3898,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3854,7 +3921,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3880,7 +3947,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3890,6 +3957,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3903,7 +3971,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3926,7 +3994,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3952,7 +4020,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -3962,6 +4030,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -3975,7 +4044,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -3998,7 +4067,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4024,7 +4093,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4034,6 +4103,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4047,7 +4117,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4070,7 +4140,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4096,7 +4166,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4106,6 +4176,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4119,7 +4190,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4142,7 +4213,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4168,7 +4239,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4178,6 +4249,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4191,7 +4263,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4214,7 +4286,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4240,7 +4312,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4250,6 +4322,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4263,7 +4336,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4286,7 +4359,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4312,7 +4385,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4322,6 +4395,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4335,7 +4409,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4358,7 +4432,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4384,7 +4458,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4394,6 +4468,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4407,7 +4482,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4430,7 +4505,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4456,7 +4531,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4466,6 +4541,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4479,7 +4555,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4502,7 +4578,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4528,7 +4604,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4538,6 +4614,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4551,7 +4628,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4574,7 +4651,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4600,7 +4677,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4610,6 +4687,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4623,7 +4701,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4646,7 +4724,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4672,7 +4750,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4682,6 +4760,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4695,7 +4774,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4718,7 +4797,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4744,7 +4823,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4754,6 +4833,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4767,7 +4847,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4790,7 +4870,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4816,7 +4896,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4826,6 +4906,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4839,7 +4920,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4862,7 +4943,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4888,7 +4969,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -4898,6 +4979,7 @@ export type Database = {
           thread_root_message_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           agora_event_id?: string | null
           attachment_asset_ids?: string[] | null
@@ -4911,7 +4993,7 @@ export type Database = {
           id: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4934,7 +5016,7 @@ export type Database = {
           id?: string
           mentions?: Json | null
           private_reply?: Json | null
-          removed_files?: Json
+          removed_files?: NonNullable<Json>
           reply_to_message_id?: string | null
           sender_user_id?: string | null
           shared_brief_ids?: string[] | null
@@ -4955,6 +5037,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           created_at?: string
@@ -4998,6 +5081,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           last_read_at: string
@@ -5053,6 +5137,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_asset_ids?: string[] | null
           attachment_meta?: Json | null
@@ -5116,11 +5201,12 @@ export type Database = {
           event_type: string
           id: string
           last_error: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           user_id: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           channel_id: string
@@ -5128,7 +5214,7 @@ export type Database = {
           event_type: string
           id?: string
           last_error?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           user_id?: string | null
           workspace_id: string
@@ -5140,7 +5226,7 @@ export type Database = {
           event_type?: string
           id?: string
           last_error?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           user_id?: string | null
           workspace_id?: string
@@ -5160,6 +5246,7 @@ export type Database = {
           channel_id: string
           next_number: number
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           next_number?: number
@@ -5191,6 +5278,7 @@ export type Database = {
           task_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           batch_id?: string | null
@@ -5262,6 +5350,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           created_at?: string
@@ -5332,6 +5421,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           last_read_at: string
@@ -5358,6 +5448,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           unread?: number
@@ -5406,6 +5497,7 @@ export type Database = {
           trace_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accessed_at?: string
           id?: string
@@ -5442,6 +5534,7 @@ export type Database = {
           procedure_name: string
           risk_tier: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -5474,6 +5567,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -5516,6 +5610,7 @@ export type Database = {
           task_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assignee_user_id?: string | null
           channel_id: string
@@ -5575,6 +5670,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           last_read_at: string
           root_comment_id: string
@@ -5633,6 +5729,7 @@ export type Database = {
           unaccepted_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -5747,6 +5844,7 @@ export type Database = {
           user_id: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bounced_at?: string | null
           channel: string
@@ -5814,6 +5912,7 @@ export type Database = {
           subject: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -5857,6 +5956,7 @@ export type Database = {
           updated_by: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           enabled?: boolean
@@ -5909,6 +6009,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -5960,6 +6061,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           group_id: string
           joined_at?: string
@@ -6000,6 +6102,7 @@ export type Database = {
           name: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -6051,6 +6154,7 @@ export type Database = {
           user_id: string | null
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -6097,7 +6201,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6106,6 +6210,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6115,7 +6220,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6133,7 +6238,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6169,7 +6274,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6178,6 +6283,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6187,7 +6293,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6205,7 +6311,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6226,7 +6332,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6235,6 +6341,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6244,7 +6351,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6262,7 +6369,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6283,7 +6390,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6292,6 +6399,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6301,7 +6409,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6319,7 +6427,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6340,7 +6448,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6349,6 +6457,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6358,7 +6467,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6376,7 +6485,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6397,7 +6506,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6406,6 +6515,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6415,7 +6525,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6433,7 +6543,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6454,7 +6564,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6463,6 +6573,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6472,7 +6583,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6490,7 +6601,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6511,7 +6622,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6520,6 +6631,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6529,7 +6641,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6547,7 +6659,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6568,7 +6680,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6577,6 +6689,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6586,7 +6699,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6604,7 +6717,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6625,7 +6738,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6634,6 +6747,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6643,7 +6757,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6661,7 +6775,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6682,7 +6796,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6691,6 +6805,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6700,7 +6815,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6718,7 +6833,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6739,7 +6854,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6748,6 +6863,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6757,7 +6873,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6775,7 +6891,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6796,7 +6912,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6805,6 +6921,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6814,7 +6931,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6832,7 +6949,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6853,7 +6970,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6862,6 +6979,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6871,7 +6989,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6889,7 +7007,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6910,7 +7028,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6919,6 +7037,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6928,7 +7047,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -6946,7 +7065,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -6967,7 +7086,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -6976,6 +7095,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -6985,7 +7105,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7003,7 +7123,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7024,7 +7144,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7033,6 +7153,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7042,7 +7163,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7060,7 +7181,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7081,7 +7202,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7090,6 +7211,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7099,7 +7221,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7117,7 +7239,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7138,7 +7260,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7147,6 +7269,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7156,7 +7279,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7174,7 +7297,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7195,7 +7318,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7204,6 +7327,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7213,7 +7337,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7231,7 +7355,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7252,7 +7376,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7261,6 +7385,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7270,7 +7395,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7288,7 +7413,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7309,7 +7434,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7318,6 +7443,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7327,7 +7453,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7345,7 +7471,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7366,7 +7492,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7375,6 +7501,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7384,7 +7511,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7402,7 +7529,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7423,7 +7550,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7432,6 +7559,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7441,7 +7569,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7459,7 +7587,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7480,7 +7608,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7489,6 +7617,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7498,7 +7627,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7516,7 +7645,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7537,7 +7666,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7546,6 +7675,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7555,7 +7685,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7573,7 +7703,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7594,7 +7724,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7603,6 +7733,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7612,7 +7743,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7630,7 +7761,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7651,7 +7782,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7660,6 +7791,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7669,7 +7801,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7687,7 +7819,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7708,7 +7840,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7717,6 +7849,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7726,7 +7859,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7744,7 +7877,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7765,7 +7898,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7774,6 +7907,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7783,7 +7917,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7801,7 +7935,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7822,7 +7956,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7831,6 +7965,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7840,7 +7975,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7858,7 +7993,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7879,7 +8014,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7888,6 +8023,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7897,7 +8033,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7915,7 +8051,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7936,7 +8072,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -7945,6 +8081,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -7954,7 +8091,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -7972,7 +8109,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -7993,7 +8130,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -8002,6 +8139,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           created_at?: string
@@ -8011,7 +8149,7 @@ export type Database = {
           entity_type?: string | null
           event_type: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope: string
           scope_key?: string | null
@@ -8029,7 +8167,7 @@ export type Database = {
           entity_type?: string | null
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           read_at?: string | null
           scope?: string
           scope_key?: string | null
@@ -8047,6 +8185,7 @@ export type Database = {
           original_name: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_id: string
@@ -8086,6 +8225,7 @@ export type Database = {
           tag: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -8130,6 +8270,7 @@ export type Database = {
           seeded_by: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           clear_reason?: string | null
           cleared_at?: string | null
@@ -8178,7 +8319,7 @@ export type Database = {
           expires_at: string
           id: string
           operator_user_id: string
-          payload: Json
+          payload: NonNullable<Json>
           reason_category: string | null
           reason_text: string | null
           status: string
@@ -8187,6 +8328,7 @@ export type Database = {
           ticket_id: string | null
           trace_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           committed_at?: string | null
@@ -8194,7 +8336,7 @@ export type Database = {
           expires_at?: string
           id?: string
           operator_user_id: string
-          payload: Json
+          payload: NonNullable<Json>
           reason_category?: string | null
           reason_text?: string | null
           status?: string
@@ -8210,7 +8352,7 @@ export type Database = {
           expires_at?: string
           id?: string
           operator_user_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           reason_category?: string | null
           reason_text?: string | null
           status?: string
@@ -8230,10 +8372,11 @@ export type Database = {
           flow_type: string
           id: string
           operator_user_id: string
-          payload: Json
+          payload: NonNullable<Json>
           resolved_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -8242,7 +8385,7 @@ export type Database = {
           flow_type: string
           id?: string
           operator_user_id: string
-          payload: Json
+          payload: NonNullable<Json>
           resolved_at?: string | null
           status?: string
         }
@@ -8254,7 +8397,7 @@ export type Database = {
           flow_type?: string
           id?: string
           operator_user_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           resolved_at?: string | null
           status?: string
         }
@@ -8266,6 +8409,7 @@ export type Database = {
           item_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           bucket_id: string
           item_id: string
@@ -8308,6 +8452,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           comment_id: string
           created_at?: string
@@ -8350,6 +8495,7 @@ export type Database = {
           task_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           assignee_user_id?: string | null
           channel_id: string
@@ -8409,6 +8555,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           last_read_at: string
           root_comment_id: string
@@ -8455,6 +8602,7 @@ export type Database = {
           visibility: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           attachment_asset_ids?: string[] | null
           author_user_id?: string | null
@@ -8523,6 +8671,7 @@ export type Database = {
           status: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           item_id: string
           reviewed_at?: string
@@ -8585,6 +8734,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           came_from_plan_title?: string | null
@@ -8680,6 +8830,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           audience: string
           created_at?: string
@@ -8740,6 +8891,7 @@ export type Database = {
           revoked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by?: string | null
@@ -8779,6 +8931,7 @@ export type Database = {
           post_version_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           asset_attachment_id?: string | null
           caption_end?: number | null
@@ -8854,6 +9007,7 @@ export type Database = {
           sent_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           checkpoint_count: number
           id?: string
@@ -8895,10 +9049,11 @@ export type Database = {
           last_edited_at: string | null
           legacy_author_name: string | null
           post_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           version_number: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -8906,7 +9061,7 @@ export type Database = {
           last_edited_at?: string | null
           legacy_author_name?: string | null
           post_id: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           version_number: number
           workspace_id: string
         }
@@ -8917,7 +9072,7 @@ export type Database = {
           last_edited_at?: string | null
           legacy_author_name?: string | null
           post_id?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           version_number?: number
           workspace_id?: string
         }
@@ -8971,6 +9126,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -9073,6 +9229,7 @@ export type Database = {
           first_seen_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           country_code?: string | null
           day: string
@@ -9096,6 +9253,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           age_range?: string | null
           heard_from?: string | null
@@ -9138,6 +9296,7 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -9182,17 +9341,18 @@ export type Database = {
         Row: {
           event_type: string
           id: string
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           received_at: string
           signature_verified: boolean
           source: string
           source_event_id: string
           workspace_id: string | null
         }
+        ComputedFields: never
         Insert: {
           event_type: string
           id?: string
-          raw_payload: Json
+          raw_payload: NonNullable<Json>
           received_at?: string
           signature_verified: boolean
           source: string
@@ -9202,7 +9362,7 @@ export type Database = {
         Update: {
           event_type?: string
           id?: string
-          raw_payload?: Json
+          raw_payload?: NonNullable<Json>
           received_at?: string
           signature_verified?: boolean
           source?: string
@@ -9230,6 +9390,7 @@ export type Database = {
           trace_id: string
           webhook_event_id: string
         }
+        ComputedFields: never
         Insert: {
           attempt_number: number
           error?: string | null
@@ -9271,6 +9432,7 @@ export type Database = {
           target_month: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           color_hex: string
@@ -9311,6 +9473,7 @@ export type Database = {
           removed_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_by: string
           created_at?: string
@@ -9358,6 +9521,7 @@ export type Database = {
           next_entity_number: number
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           next_entity_number?: number
           workspace_id: string
@@ -9390,6 +9554,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           active?: boolean
@@ -9442,6 +9607,7 @@ export type Database = {
           first_post_at: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           auto_hidden_at?: string | null
           dismissed_at?: string | null
@@ -9476,6 +9642,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           allowed?: boolean
           capability: string
@@ -9502,19 +9669,20 @@ export type Database = {
       }
       workspace_settings: {
         Row: {
-          payload: Json
+          payload: NonNullable<Json>
           updated_at: string
           updated_by: string | null
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
           workspace_id: string
         }
         Update: {
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
           workspace_id?: string
@@ -9563,6 +9731,7 @@ export type Database = {
           updated_at: string
           week_start_day: number
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           asset_bucket?: string | null
@@ -9709,7 +9878,10 @@ export type Database = {
         }
         Returns: string
       }
-      _induction_sample_people: { Args: never; Returns: string[] }
+      _induction_sample_people: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       _induction_sample_uuid_at: { Args: { p_at: string }; Returns: string }
       _is_test_email: { Args: { p_email: string }; Returns: boolean }
       _plan_attach_versions: {
@@ -9757,8 +9929,11 @@ export type Database = {
         }
         Returns: Json
       }
-      _test_accounts_purge: { Args: never; Returns: Json }
-      _test_site_origin_ok: { Args: never; Returns: boolean }
+      _test_accounts_purge: { Args: Record<PropertyKey, never>; Returns: Json }
+      _test_site_origin_ok: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       activity_badge_read: {
         Args: { p_trace_id: string; p_workspace_id: string }
         Returns: {
@@ -9784,7 +9959,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -9811,7 +9986,7 @@ export type Database = {
           entity_type: string | null
           event_type: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           read_at: string | null
           scope: string
           scope_key: string | null
@@ -10025,7 +10200,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10115,7 +10290,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10159,7 +10334,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10208,7 +10383,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10259,7 +10434,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10297,7 +10472,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10339,7 +10514,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10416,7 +10591,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -10438,7 +10613,10 @@ export type Database = {
         Args: {
           p_event: string
           p_payload: Json
-          s: Database["public"]["Tables"]["chat_scheduled_messages"]["Row"]
+          s: Omit<
+            Database["public"]["Tables"]["chat_scheduled_messages"]["Row"],
+            Database["public"]["Tables"]["chat_scheduled_messages"]["ComputedFields"]
+          >
         }
         Returns: undefined
       }
@@ -10457,7 +10635,7 @@ export type Database = {
           id: string
           mentions: Json | null
           private_reply: Json | null
-          removed_files: Json
+          removed_files: NonNullable<Json>
           reply_to_message_id: string | null
           sender_user_id: string | null
           shared_brief_ids: string[] | null
@@ -11264,7 +11442,7 @@ export type Database = {
           workspace_id: string
         }[]
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       slugify_workspace: { Args: { p: string }; Returns: string }
       stage_transition:
@@ -11338,7 +11516,7 @@ export type Database = {
         Args: { p_trace_id: string; p_username: string }
         Returns: string
       }
-      uuidv7: { Args: never; Returns: string }
+      uuidv7: { Args: Record<PropertyKey, never>; Returns: string }
       workspace_bucket_create: {
         Args: { p_name: string; p_trace_id: string; p_workspace_id: string }
         Returns: string
@@ -11380,7 +11558,7 @@ export type Database = {
         Returns: undefined
       }
       workspace_purge_due: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bucket: string
           deleted_at: string
