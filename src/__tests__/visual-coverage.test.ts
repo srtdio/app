@@ -48,7 +48,6 @@ const REQUIRED: readonly string[] = [
   'briefs-empty',
   'briefs-one-open',
   'catch-up-card-reactions',
-  'catch-up-thread-reactions',
   'chat-composer-keyboard',
   'chat-composer-recording',
   'chat-date-lines',
@@ -98,10 +97,7 @@ const REQUIRED: readonly string[] = [
   'chat-thread',
   'chat-thread-files-removed',
   'chat-thread-group',
-  'chat-thread-load-failed',
   'chat-thread-own-voice',
-  'chat-thread-reactions',
-  'chat-thread-tap-open',
   'chat-tombstone',
   'chat-tombstone-menu',
   'chat-upload-progress',
@@ -307,18 +303,18 @@ const REQUIRED: readonly string[] = [
   'emoji-sheet',
   'post-caption-box',
   'post-comment-box',
-  // Work-chat threads (8 Nov 2026): the group layout, the replies row and the
-  // thread screen.
+  // Work chat (8 Nov 2026): the group layout. Chat replies, WhatsApp way (7 Dec
+  // 2026): quoted replies in the chat, the quote strip, Catch up's quoted rows.
   'chat-group-work',
-  'chat-replies-row',
+  'chat-reply-quotes',
+  'chat-reply-strip',
+  'catch-up-chat-quotes',
   'chat-search-open',
   'chat-search-typed',
   'thread-search-typed',
   'comments-search-reply',
   'bank-comments-search-reply',
   'chat-search-reply',
-  'chat-thread-screen',
-  'chat-thread-screen-plan',
   // Catch up (8 Nov 2026): the cards, the swipe frames, typing, the end
   // screen; and the thread view redo (root at top, divider icons).
   'catch-up-comment',
@@ -328,7 +324,6 @@ const REQUIRED: readonly string[] = [
   'catch-up-thread-mention',
   'catch-up-thread-started',
   'catch-up-typing',
-  'chat-thread-view-divider',
   // Catch up rebuild (9 Nov 2026, one card per item): rest, strip, lightbox,
   // menu, + trays, recording, voice chip, thread full screen, every card type
   // and the long-content, failure and end states.
@@ -339,7 +334,6 @@ const REQUIRED: readonly string[] = [
   'catch-up-kind-brief',
   'catch-up-kind-idea',
   'catch-up-kind-chat',
-  'catch-up-replies-row',
   'catch-up-post-replies-sheet',
   'catch-up-strip-more-open',
   'catch-up-link-preview',
@@ -365,7 +359,6 @@ const REQUIRED: readonly string[] = [
   'catch-up-recording',
   'catch-up-rest',
   'catch-up-text-only',
-  'catch-up-thread-full',
   'catch-up-thread-reply-card',
   'catch-up-thread-sheet',
   'catch-up-thread-sheet-draft',
@@ -395,13 +388,6 @@ const REQUIRED: readonly string[] = [
   'post-comment-menu-file-only',
   'post-comments-empty',
   'brief-comments',
-  // Alignment and one thread strip (9 Nov 2026).
-  'catch-up-thread-empty',
-  'catch-up-thread-replies',
-  'chat-thread-replies',
-  // Thread times and the replies row (9 Nov 2026).
-  'chat-replies-row-today',
-  'chat-replies-row-older',
   'who-reacted-sheet',
   // Activity twins Plan (10 Nov 2026): sections and rows.
   'activity-sections',

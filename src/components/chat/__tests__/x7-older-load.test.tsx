@@ -25,7 +25,6 @@ import {
   olderPageFailed,
   resetOlderPageStatus,
   setOlderPageFailed,
-  threadOlderKey,
 } from '@/lib/chat/older-page-status';
 
 afterEach(() => resetOlderPageStatus());
@@ -39,7 +38,6 @@ describe('X7 FT41: failed older page', () => {
     setOlderPageFailed(channelOlderKey('c1'), true);
     expect(olderPageFailed(channelOlderKey('c1'))).toBe(true);
     expect(olderPageFailed(channelOlderKey('c2'))).toBe(false);
-    expect(olderPageFailed(threadOlderKey('c1'))).toBe(false);
     setOlderPageFailed(channelOlderKey('c1'), false);
     expect(olderPageFailed(channelOlderKey('c1'))).toBe(false);
     expect(olderPageFailed(null)).toBe(false);

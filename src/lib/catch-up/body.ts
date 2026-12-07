@@ -91,6 +91,8 @@ export interface CatchUpMessageRow {
   earlierCaption?: string | null;
   /** A reply drawn on its card: the thread it sits in ("Replied in thread: ..."). */
   threadRoot?: CatchUpMessageRow;
+  /** A chat reply (7 Dec 2026, WhatsApp): the quoted message's sender and first line. */
+  quote?: { author: string; text: string };
   /** The stored file ids (comments, 16 Nov 2026); the bodies read fills `files` from them. */
   fileIds?: string[];
   /** Its photos and files, drawn under the text as chat draws them. */
@@ -743,7 +745,7 @@ export async function readCatchUpBodies(
   const itemIds = ids(['plan-item', 'idea']);
   const commentEntityIds = [...postIds, ...briefIds];
   const entryIds = items.flatMap(unreadIdsOf);
-  const chatItems = items.filter((i) => i.kind === 'chat-main' || i.kind === 'chat-thread');
+  const chatItems = items.filter((i) => i.kind === 'chat-main');
   // Each card reads from its first unread row (16 Nov 2026): its New line is always drawn.
   const since = new Map<string, string>();
   for (const i of items) {
@@ -893,7 +895,7 @@ export async function readCatchUpBodies(
         out.set(item.key, 'skip');
         continue;
       }
-      if (item.kind === 'chat-main' || item.kind === 'chat-thread') {
+      if (item.kind === 'chat-main') {
         out.set(item.key, chat.get(item.key) ?? 'error');
         continue;
       }
@@ -1093,11 +1095,11 @@ export function bodyOf(item: CatchUpItem, parts: BodyParts): CatchUpBodyResult {
  */
 export function firstUnreadEntry(item: CatchUpItem): CatchUpItem['lead'] {
   const lead = chatPointOf(item.lead);
-  // Same chat and same thread as the lead only (a thread-started entry points elsewhere).
+  // Same chat as the lead only.
   const unread = item.cardEntries.filter((e) => {
     if (e.readAt !== null || isOwnEntry(e, null)) return false;
     const point = chatPointOf(e);
-    return point !== null && lead !== null && point.rootId === lead.rootId;
+    return point !== null && lead !== null && point.channelId === lead.channelId;
   });
   return [...unread].sort(byTime)[0] ?? item.lead;
 }
@@ -1130,31 +1132,25 @@ async function readCatchUpChatItems(
       author: { id: m.senderId, name: m.senderName, avatarUrl: m.senderAvatarUrl },
       createdAt: m.createdAt,
       text: foldNewlines(m.text),
-      replyCount: chat.replyCounts.get(m.id) ?? 0,
-      ...repliesOf(workspaceId, chat.replyInfo?.get(m.id)),
+      replyCount: 0,
+      ...(m.quote !== undefined ? { quote: m.quote } : {}),
       ...(m.files !== undefined ? { files: m.files } : {}),
     });
-    const cardRoot = chat.root !== null ? toRow(chat.root) : undefined;
-    const rows: CatchUpRow[] = [
-      ...(cardRoot !== undefined ? [cardRoot] : []),
-      ...chat.messages.map(toRow),
-    ];
+    const rows: CatchUpRow[] = chat.messages.map(toRow);
     if (rows.length === 0) {
       out.set(item.key, 'skip');
       continue;
     }
+    // 7 Dec 2026: a chat card holds the chat in order (replies with their
+    // quotes); a tap opens the long-press sheet, never a thread.
     out.set(item.key, {
-      title:
-        item.kind === 'chat-thread'
-          ? (chat.threadName ?? 'Thread')
-          : (item.lead.chatName ?? item.lead.actorName ?? 'Chat'),
+      title: item.lead.chatName ?? item.lead.actorName ?? 'Chat',
       context: null,
       rows,
       firstNewId: chat.firstNewId,
       hasOlder: chat.hasOlder,
-      threads: true,
+      threads: false,
       latestReplyId: chat.latestReplyId,
-      ...(item.kind === 'chat-thread' && cardRoot !== undefined ? { cardRoot } : {}),
     });
   }
   return out;

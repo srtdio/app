@@ -65,6 +65,7 @@ describe('catch-up replies row data (10 Nov 2026)', () => {
     expect(wordsFamily('chat-main')).toBe('chat');
     expect(tipText('comment', false)).toBe('Tap a comment to reply to it.');
     expect(tipText('comment', true)).toBe('Click a comment to reply to it.');
-    expect(tipText('chat', false)).toBe('Tap a message to reply in thread.');
+    expect(tipText('chat', false)).toBe('Tap or swipe a message to reply.');
+    expect(tipText('chat', true)).toBe('Click a message to reply.');
   });
 });

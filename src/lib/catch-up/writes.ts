@@ -2,10 +2,9 @@
 // by the caller at the tap). A card is an ITEM: Mark as read marks EVERY
 // unread entry of it in one inbox_mark_read_ids call; Undo restores them all
 // in one inbox_mark_unread_ids call. Mark as read: the entries,
-// plus the chat's own read point for a chat card (a thread: chat_thread_read_set
-// to the newest reply; the main chat: the read cursor at the message). Undo of
-// a read: the entry back to unread (inbox_mark_unread_ids) and the same
-// message unread in the chat (chat_thread_mark_unread / chat_mark_unread).
+// plus the chat's read cursor for a chat card (at the newest message the card
+// read). Undo of a read: the entry back to unread (inbox_mark_unread_ids) and
+// the same message unread in the chat (chat_mark_unread).
 // Keep unread writes nothing. The caller is optimistic; a failure here is a
 // toast and the card stays.
 
@@ -14,7 +13,7 @@ import { inboxMarkAllRead } from '@srtdio/rpc';
 import type { Database } from '@srtdio/schemas';
 import type { ActivityItem } from '@/components/pages/activity/data';
 import { setReadCursorRecord } from '@/lib/chat/record';
-import { markChatUnread, markThreadUnread, setThreadRead } from '@/lib/chat/thread-signals';
+import { markChatUnread } from '@/lib/chat/thread-signals';
 import { catchUpCardKind } from '@/lib/catch-up/copy';
 import { unreadIdsOf, type CatchUpItem } from '@/lib/catch-up/queue';
 
@@ -23,11 +22,13 @@ type Functions = Database['public']['Functions'];
 /** A write's outcome; the message is the raw error, for the log only. */
 export type CatchUpWrite = { ok: true } | { ok: false; message: string };
 
-/** The chat point a chat card writes: its chat, thread root and message. Null for a non-chat card. */
+/**
+ * The chat point a chat card writes: its chat and message. Null for a non-chat
+ * card. 7 Dec 2026: chat replies are WhatsApp quotes, so an old thread entry
+ * points at its chat like any other (the chat's read cursor).
+ */
 export interface ChatPoint {
   channelId: string;
-  /** The thread's root; null for a main-chat mention. */
-  rootId: string | null;
   /** The message the entry is about. */
   messageId: string;
 }
@@ -35,13 +36,9 @@ export interface ChatPoint {
 /** The chat point an entry names, or null (a non-chat card or a row missing its ids). Pure. */
 export function chatPointOf(item: ActivityItem): ChatPoint | null {
   const kind = catchUpCardKind(item);
-  if (kind !== 'chat-thread' && kind !== 'chat-main' && kind !== 'thread-started') return null;
+  if (kind !== 'chat-main' && kind !== 'thread-started') return null;
   if (item.entityId === null || item.messageId === null) return null;
-  return {
-    channelId: item.entityId,
-    rootId: kind === 'chat-main' ? null : (item.threadRootId ?? null),
-    messageId: item.messageId,
-  };
+  return { channelId: item.entityId, messageId: item.messageId };
 }
 
 async function entryProc(
@@ -91,20 +88,12 @@ export async function markCatchUpRead(
       : Promise.resolve<CatchUpWrite>({ ok: true }),
     point === null
       ? Promise.resolve<CatchUpWrite>({ ok: true })
-      : point.rootId !== null
-        ? setThreadRead({
-            client,
-            channelId: point.channelId,
-            rootId: point.rootId,
-            messageId: input.latestReplyId ?? point.messageId,
-            traceId: input.traceId,
-          })
-        : setReadCursorRecord({
-            client,
-            channelId: point.channelId,
-            messageId: point.messageId,
-            traceId: input.traceId,
-          }),
+      : setReadCursorRecord({
+          client,
+          channelId: point.channelId,
+          messageId: input.latestReplyId ?? point.messageId,
+          traceId: input.traceId,
+        }),
   ]);
   return both(entry, chat);
 }
@@ -122,20 +111,12 @@ export async function undoCatchUpRead(
       : Promise.resolve<CatchUpWrite>({ ok: true }),
     point === null
       ? Promise.resolve<CatchUpWrite>({ ok: true })
-      : point.rootId !== null
-        ? markThreadUnread({
-            client,
-            channelId: point.channelId,
-            rootId: point.rootId,
-            messageId: point.messageId,
-            traceId: input.traceId,
-          })
-        : markChatUnread({
-            client,
-            channelId: point.channelId,
-            messageId: point.messageId,
-            traceId: input.traceId,
-          }),
+      : markChatUnread({
+          client,
+          channelId: point.channelId,
+          messageId: point.messageId,
+          traceId: input.traceId,
+        }),
   ]);
   return both(entry, chat);
 }

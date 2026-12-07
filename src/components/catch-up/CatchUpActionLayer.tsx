@@ -68,8 +68,7 @@ type Open =
   | { kind: 'tasks' | 'forward'; target: CatchUpActionTarget }
   | null;
 
-const isChat = (item: CatchUpItem): boolean =>
-  item.kind === 'chat-main' || item.kind === 'chat-thread';
+const isChat = (item: CatchUpItem): boolean => item.kind === 'chat-main';
 
 /** Which keys a row offers (hide what a person can't do). Pure. */
 export function actionKeysOf(

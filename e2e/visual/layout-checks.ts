@@ -4379,9 +4379,12 @@ export async function assertMessageFamily(
             }
             for (const text of texts) type(text, `${at} text`, fam.text, fam.textLine);
           }
-          // Name to text, on rows whose text follows the name (no grey line between).
+          // Name to text, on rows whose text follows the name (no grey line or
+          // reply quote between).
           const first = texts[0];
-          const between = host.querySelector('[data-catch-up-in-thread], [data-catch-up-earlier]');
+          const between = host.querySelector(
+            '[data-catch-up-in-thread], [data-catch-up-earlier], [data-catch-up-quote]',
+          );
           if (!shown(name) || first === undefined || shown(between)) return;
           const t = first.getBoundingClientRect();
           const lineHeight = px(getComputedStyle(first).lineHeight) || fam.textLine;

@@ -20,12 +20,15 @@ vi.mock('@/lib/catch-up/reads', () => ({
       leads.map((l) => [
         l.id,
         {
-          root: msg('m-root', '2026-11-08T09:00:00.000Z'),
-          messages: [msg('m-r1', '2026-11-08T10:00:00.000Z')],
+          messages: [
+            msg('m-root', '2026-11-08T09:00:00.000Z'),
+            {
+              ...msg('m-r1', '2026-11-08T10:00:00.000Z'),
+              quote: { author: 'Maya', text: 'Text m-root' },
+            },
+          ],
           firstNewId: 'm-r1',
-          threadName: 'Coat reel',
           latestReplyId: 'm-r1',
-          replyCounts: new Map(),
           hasOlder: false,
         },
       ]),
@@ -128,21 +131,24 @@ describe('catch up: every message is tappable (C2)', () => {
     );
   });
 
-  it('a chat thread card opens threads and carries its root as cardRoot', async () => {
-    const base = cardOf(entry({ id: 'e9', created_at: at(10) }));
-    const card = {
-      ...base,
-      key: 'thread:ch1:m-root',
-      kind: 'chat-thread' as const,
-      entityId: 'ch1',
-      threadRootId: 'm-root',
-    };
+  it('a chat card (7 Dec 2026) has no threads: replies in order with their quotes', async () => {
+    const base = cardOf(
+      entry({
+        id: 'e9',
+        created_at: at(10),
+        entity_type: 'chat_channel',
+        entity_id: 'ch1',
+        event_type: 'mention',
+        payload: { message_id: 'm-r1' },
+      }),
+    );
+    const card = { ...base, key: 'chat:ch1', kind: 'chat-main' as const, entityId: 'ch1' };
     const done = { data: [], error: null };
     const builder: Record<string, unknown> = {};
-    for (const m of ['select', 'in', 'is', 'eq', 'order', 'limit', 'lt'])
+    for (const m of ['select', 'in', 'is', 'eq', 'order', 'limit', 'lt', 'gte'])
       builder[m] = () => builder;
     builder.then = (ok: (v: typeof done) => unknown) => Promise.resolve(done).then(ok);
-    const client = { from: () => builder } as unknown as Client;
+    const client = { from: () => builder, rpc: () => builder } as unknown as Client;
     const got = await readCatchUpBodies(client, {
       workspaceId: 'w1',
       items: [card],
@@ -150,9 +156,10 @@ describe('catch up: every message is tappable (C2)', () => {
     });
     const body = got.get(card.key);
     if (body === undefined || body === 'skip' || body === 'error') throw new Error('body');
-    expect(body.threads).toBe(true);
-    expect(body.cardRoot?.id).toBe('m-root');
-    expect(body.rows[0]?.id).toBe('m-root');
+    expect(body.threads).toBe(false);
+    expect(body.rows.map((r) => r.id)).toEqual(['m-root', 'm-r1']);
+    const reply = body.rows[1];
+    expect(reply?.kind === 'message' ? reply.quote?.text : null).toBe('Text m-root');
   });
 
   it("readCatchUpThread 'plan' reads plan_item_comments replies of the root, oldest first", async () => {

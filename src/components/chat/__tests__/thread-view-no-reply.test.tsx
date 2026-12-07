@@ -131,21 +131,4 @@ describe('thread view starts at the top', () => {
     );
     expect(out).toContain('mt-auto');
   });
-
-  it('thread view: no bottom-anchored gap', () => {
-    const items = threadListItems(
-      [],
-      false,
-      () => <li />,
-      undefined,
-      'touch',
-      false,
-      undefined,
-      undefined,
-      true,
-    );
-    const out = renderToStaticMarkup(<ul>{items}</ul>);
-    expect(out).not.toContain('mt-auto');
-    expect(out).toContain('data-thread-top');
-  });
 });

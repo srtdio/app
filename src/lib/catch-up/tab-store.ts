@@ -1,6 +1,6 @@
 // Catch up per tab (13 Nov 2026): each list tab shows its own catch-up rows
 // above the chip row (Pipeline: posts; Briefs: briefs; Plan: plan items, then
-// bank ideas; Chat: chat messages and threads). One shared session read of the
+// bank ideas; Chat: chat messages, replies included). One shared session read of the
 // caller's unread inbox entries feeds every tab's count and queue (the
 // sharedRead/readKey pattern): read once per session after the first paint,
 // again only when the inbox changes (INBOX_CHANGED_EVENT: a mark read
@@ -36,7 +36,6 @@ import {
 } from '@/lib/session-read';
 import { supabase } from '@/lib/supabase';
 import { generateTraceId } from '@/lib/trace';
-import type { ThreadForMeAll } from '@/lib/chat/thread-signals';
 import type { ConversationSummary } from '@/lib/chat/chat-store';
 import {
   buildCatchUpQueue,
@@ -44,7 +43,6 @@ import {
   type CatchUpItem,
   type CatchUpItemKind,
 } from '@/lib/catch-up/queue';
-import { buildThreadsQueue } from '@/lib/catch-up/threads';
 
 /** A tab's catch-up row: what the ?catchup= value names. */
 export type TabCatchUpKind = 'post' | 'brief' | 'plan-item' | 'idea' | 'chat';
@@ -87,12 +85,12 @@ export function isTabCatchUpKind(value: string | null): value is TabCatchUpKind 
 
 /** The card kinds one row's stack holds. Pure. */
 export function itemKindsOf(tab: TabCatchUpKind): readonly CatchUpItemKind[] {
-  return tab === 'chat' ? ['chat-main', 'chat-thread'] : [tab];
+  return tab === 'chat' ? ['chat-main'] : [tab];
 }
 
 /** The row a card kind belongs to. Pure. */
 export function tabKindOf(kind: CatchUpItemKind): TabCatchUpKind {
-  return kind === 'chat-main' || kind === 'chat-thread' ? 'chat' : kind;
+  return kind === 'chat-main' ? 'chat' : kind;
 }
 
 /** The link that opens one row's stack on its tab, `entryId` first when given. Pure. */
@@ -166,17 +164,15 @@ function ms(at: string): number {
 }
 
 /**
- * Chat catch up's cards: one per chat with unread messages (plain messages
- * too: the chat store's unread counts, with the inbox card when one exists,
- * else a stand-in at the chat's newest message that writes only its read
- * cursor) and one per unread thread (the threads list, with the inbox card
- * when one exists). A chat the store holds as read never shows (seen once =
+ * Chat catch up's cards (7 Dec 2026): one per chat with unread messages,
+ * replies included (the chat store's unread counts, with the inbox card when
+ * one exists, else a stand-in at the chat's newest message that writes only
+ * its read cursor). A chat the store holds as read never shows (seen once =
  * seen everywhere); before the store is ready the inbox cards stand alone.
  * Newest first. Pure.
  */
 export function chatCards(input: {
   inbox: readonly CatchUpItem[];
-  threads: readonly ThreadForMeAll[] | null;
   conversations: Readonly<Record<string, ConversationSummary>> | null;
   workspaceId: string;
   selfId: string | null;
@@ -184,13 +180,9 @@ export function chatCards(input: {
   const out = new Map<string, CatchUpItem>();
   const convos = input.conversations;
   for (const card of input.inbox) {
-    if (card.kind === 'chat-thread') out.set(card.key, card);
     if (card.kind !== 'chat-main') continue;
     if (convos !== null && (convos[card.entityId]?.unread ?? 0) <= 0) continue;
     out.set(card.key, card);
-  }
-  for (const card of buildThreadsQueue(input.threads ?? [], input)) {
-    if (!out.has(card.key)) out.set(card.key, card);
   }
   if (convos !== null) {
     for (const [channelId, summary] of Object.entries(convos)) {

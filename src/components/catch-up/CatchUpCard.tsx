@@ -187,7 +187,7 @@ export function TypingCheck(props: { onPress: () => void }): ReactElement {
 export function CatchUpCard(props: CatchUpCardProps): ReactElement {
   const { item, body } = props;
   const layout = useChatLayout();
-  const chat = item.kind === 'chat-main' || item.kind === 'chat-thread';
+  const chat = item.kind === 'chat-main';
   const ready = body !== undefined && body !== 'skip' && body !== 'error' ? body : null;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const placedRef = useRef(false);
@@ -303,6 +303,8 @@ export function CatchUpCard(props: CatchUpCardProps): ReactElement {
           onOpenThread={
             ready?.threads === true ? () => props.onOpenThread(row.threadRoot ?? row) : null
           }
+          // Chat cards (7 Dec 2026): a tap opens the long-press sheet; Reply quotes.
+          tapHolds={chat}
           family={wordsFamily(item.kind)}
           onHold={
             props.onHoldMessage !== undefined

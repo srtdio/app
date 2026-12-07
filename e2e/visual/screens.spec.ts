@@ -66,7 +66,6 @@ import {
   PEER_NAME,
   PLAN_CONCEPT_ITEM,
   PLAN_ID,
-  planThreadReply,
   PLAN_POST_ITEM,
   POST_IDS,
   REFUSED_SEND,
@@ -76,7 +75,6 @@ import {
   TEAM_PLAN_ID,
   planMessage,
   TAB_SHARED_PLAN_ID,
-  THREAD_DM,
   THREAD_GROUP,
   THREAD_IDS,
   WORKSPACE_ID,
@@ -1939,39 +1937,6 @@ const SCREENS: Screen[] = [
     url: '/chat',
     steps: async (page) => openChat(page, GROUP_NAME),
   },
-  {
-    // 10 Nov 2026: a tap on a message's text opens its thread at once (the
-    // replies read never answers here): the root, on the reply box.
-    name: 'chat-thread-tap-open',
-    seed: creator,
-    url: '/chat',
-    prepare: (_network, page) => holdThreadPage(page, 'hang'),
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      // Its leading edge: on laptop the hover More key covers the text's right end.
-      await plainMessageText(page).click({ position: { x: 4, y: 4 } });
-      // 12 Nov 2026: a message with no replies known waits on nothing: no
-      // placeholder rows, the main message sits on the reply box.
-      await waitFor(
-        [page.locator('[data-thread-view] [data-thread-open-top] [data-bubble]')],
-        'main message',
-      );
-      await expect(page.locator('[data-thread-view] [data-thread-fill]')).toHaveCount(0);
-    },
-  },
-  {
-    // 10 Nov 2026: the replies read failed: "Couldn't load this thread." + Retry in the view.
-    name: 'chat-thread-load-failed',
-    seed: creator,
-    url: '/chat',
-    prepare: (_network, page) => holdThreadPage(page, 'fail'),
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      // Its leading edge: on laptop the hover More key covers the text's right end.
-      await plainMessageText(page).click({ position: { x: 4, y: 4 } });
-      await waitFor([page.locator('[data-thread-view] [data-thread-load-failed]')], 'failed');
-    },
-  },
   { name: 'command-palette', seed: creator, url: '/chat', steps: openPaletteFrom },
   {
     // Recent from the device: more than 8, so "Show all (N)" shows.
@@ -2083,6 +2048,42 @@ const SCREENS: Screen[] = [
     },
   },
   {
+    // Chat replies, WhatsApp way (7 Dec 2026): old thread replies sit in the
+    // chat at their time, each with a grey quote of the message it answers.
+    name: 'chat-reply-quotes',
+    seed: creator,
+    url: '/chat',
+    steps: async (page) => {
+      await openChat(page, MAYA_NAME);
+      const reply = page.locator(`li[data-msg-id="${THREAD_IDS.r1b ?? ''}"]`);
+      await waitFor([reply.getByRole('button', { name: 'Go to quoted message' })], 'quote');
+      await reply.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await threadStill(page);
+      await expect(page.locator('[data-replies-row]')).toHaveCount(0);
+    },
+  },
+  {
+    // A tap on a message opens its sheet; Reply puts the quote strip above the
+    // box (Cancel reply on the strip), the box focused on laptop.
+    name: 'chat-reply-strip',
+    seed: creator,
+    url: '/chat',
+    steps: async (page) => {
+      await openChat(page, MAYA_NAME);
+      const root = page.locator(`li[data-msg-id="${THREAD_IDS.p1 ?? ''}"] [data-bubble]`).first();
+      await root.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await threadStill(page);
+      await root.click({ position: { x: 4, y: 4 } });
+      await tap(
+        [page.getByRole('menu', { name: 'Message actions' }).locator('[data-menu-item="reply"]')],
+        'Reply',
+      );
+      await waitFor([page.getByRole('button', { name: 'Cancel reply' })], 'quote strip');
+      await page.locator(':focus').evaluate((el) => (el as HTMLElement).blur());
+      await threadStill(page);
+    },
+  },
+  {
     // 13 Nov 2026: search inside a chat, open: the bar is the search box
     // ("Search in Launch crew", Cancel), the composer is the step bar.
     name: 'chat-search-open',
@@ -2129,60 +2130,6 @@ const SCREENS: Screen[] = [
       await waitFor([page.locator('[data-search-peek] [data-search-current] mark')], 'reply hit');
       await expect(page.locator('[data-thread-view]')).toHaveCount(0);
       await threadStill(page);
-    },
-  },
-  {
-    // L3: a root's replies row in the main chat (a post-card thread).
-    name: 'chat-replies-row',
-    seed: creator,
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await waitFor([page.locator('[data-replies-row]').first()], 'replies row');
-    },
-  },
-  {
-    // L4: the thread screen (post-card title), root, "N replies", replies.
-    name: 'chat-thread-screen',
-    seed: creator,
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await tap(
-        [page.locator('[data-replies-row]', { hasText: '4 replies' }).first().locator('button')],
-        'replies row',
-      );
-      await waitFor([page.locator('[data-thread-separator]')], 'thread screen');
-      await assertThreadHeader(page, 'chat-thread-screen');
-    },
-    after: async (page) => assertRootReactionKey(page, 'chat-thread-screen'),
-  },
-  {
-    // A thread on a plan card: the plan's title over the chat's name, the
-    // plan card in the root (every card kind names its thread the same way).
-    name: 'chat-thread-screen-plan',
-    seed: creator,
-    url: '/chat',
-    extra: (network) => {
-      seedChatPlan(network);
-      (network.world.tables.chat_messages ??= []).push(
-        planThreadReply(DM_CHANNEL, PEER, NOW + 30_000),
-      );
-    },
-    steps: async (page) => {
-      await openChat(page, PEER_NAME);
-      await tap(
-        [page.locator('[data-replies-row]', { hasText: '1 reply' }).last().locator('button')],
-        'plan card replies row',
-      );
-      await waitFor(
-        [
-          page.locator('[data-thread-separator]'),
-          page.locator(`[data-thread-view] [data-plan-card="${PLAN_ID}"]`),
-        ],
-        'plan card thread screen',
-      );
-      await assertThreadHeader(page, 'chat-thread-screen-plan');
     },
   },
   {
@@ -2472,6 +2419,22 @@ const SCREENS: Screen[] = [
     steps: openCatchUpTray,
   },
   {
+    // Chat replies (7 Dec 2026): one card per chat, replies in time order, each
+    // with its quote; no replies row, no thread window.
+    name: 'catch-up-chat-quotes',
+    seed: creator,
+    extra: (network) => seedCatchUpGroupMain(network, NOW),
+    url: `/activity?catchup=${CU_GROUP_MAIN_ENTRY}`,
+    steps: async (page) => {
+      await catchUpReady(page);
+      await waitFor(
+        [page.locator('[data-catch-up-message] [data-catch-up-quote]').first()],
+        'quoted row',
+      );
+      await expect(page.locator('[data-catch-up-replies]')).toHaveCount(0);
+    },
+  },
+  {
     // The chat card's reply box with its + tray open.
     name: 'catch-up-tray-chat',
     seed: creator,
@@ -2508,26 +2471,6 @@ const SCREENS: Screen[] = [
         'Stop and keep',
       );
       await waitFor([page.locator('[data-catch-up-voice-chip]')], 'voice chip');
-    },
-  },
-  {
-    // The main chat's "4 replies" tapped: the thread full screen (bar
-    // "Thread" over the chat, the root, "N replies", the replies, Reply in thread).
-    name: 'catch-up-thread-full',
-    seed: creator,
-    extra: (network) => seedCatchUpGroupMain(network, NOW),
-    url: `/activity?catchup=${CU_GROUP_MAIN_ENTRY}`,
-    steps: async (page) => {
-      await catchUpReady(page);
-      await tap([page.locator('[data-catch-up-replies]', { hasText: '4 replies' })], '4 replies');
-      await waitFor(
-        [page.locator('[data-catch-up-thread-replies] [data-catch-up-message]')],
-        'replies',
-      );
-      await waitFor(
-        [page.locator('h1 [data-thread-view-title]', { hasText: 'Chat reply' })],
-        'Chat reply title',
-      );
     },
   },
   {
@@ -2848,104 +2791,6 @@ const SCREENS: Screen[] = [
       await waitFor([page.locator('[data-catch-up-error]')], 'card error');
     },
   },
-  {
-    // 9 Nov 2026: the one thread strip with replies ("4 replies", ink), the
-    // keys on the right; the root 12 over it, the replies 8 under it.
-    name: 'chat-thread-replies',
-    seed: creator,
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await tap(
-        [page.locator('[data-replies-row]', { hasText: '4 replies' }).first().locator('button')],
-        'replies row',
-      );
-      await waitFor([page.locator('[data-thread-view] [data-thread-strip="replies"]')], 'strip');
-    },
-    after: async (page) => assertRootReactionKey(page, 'chat-thread-replies'),
-  },
-  {
-    // 9 Nov 2026: the replies row with the last reply today: photos, "4
-    // replies" (semibold ink), "Today at 10:12 AM" (fg-3), the dot; no reply text.
-    name: 'chat-replies-row-today',
-    seed: creator,
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await waitFor(
-        [page.locator('[data-replies-row]', { hasText: '4 replies' }).first()],
-        'replies row',
-      );
-      await waitFor(
-        [page.locator('[data-replies-row] [data-replies-time]', { hasText: 'Today at' }).first()],
-        'today time',
-      );
-    },
-  },
-  {
-    // The same row with the thread 3 days old: the date form ("18 Oct at
-    // 10:12 AM"), never a weekday (rowWhen).
-    name: 'chat-replies-row-older',
-    seed: creator,
-    extra: (network) => {
-      const back = 3 * 24 * 60 * 60_000;
-      for (const m of network.world.tables.chat_messages ?? []) {
-        if (m.channel_id !== THREAD_DM || typeof m.created_at !== 'string') continue;
-        m.created_at = new Date(Date.parse(m.created_at) - back).toISOString();
-      }
-    },
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await waitFor(
-        [page.locator('[data-replies-row]', { hasText: '4 replies' }).first()],
-        'replies row',
-      );
-      await waitFor(
-        [page.locator('[data-replies-row] [data-replies-time]', { hasText: '18 Oct at' }).first()],
-        'older time',
-      );
-    },
-  },
-  {
-    // Catch up's thread view with no replies: the shared strip reads "Reply
-    // in thread"; a tap focuses the reply box (checked after the shot).
-    name: 'catch-up-thread-empty',
-    seed: creator,
-    extra: (network) => seedCatchUpChatMain(network, NOW),
-    url: `/activity?catchup=${CU_CHAT_MAIN_ENTRY}`,
-    steps: async (page) => {
-      await catchUpReady(page);
-      await tap([page.locator('[data-catch-up-open-thread]').first()], 'open thread');
-      await waitFor([page.locator('[data-catch-up-thread] [data-thread-strip="empty"]')], 'strip');
-    },
-    after: async (page) => {
-      await page.locator('[data-thread-strip-focus]').click();
-      const focused = await page.evaluate(
-        () => document.activeElement?.closest('[data-catch-up-thread-reply]') !== null,
-      );
-      expect(focused, 'Reply in thread focuses the reply box').toBe(true);
-    },
-  },
-  {
-    // Catch up's thread view with replies: the shared strip "4 replies".
-    name: 'catch-up-thread-replies',
-    seed: creator,
-    extra: (network) => seedCatchUpGroupMain(network, NOW),
-    url: `/activity?catchup=${CU_GROUP_MAIN_ENTRY}`,
-    steps: async (page) => {
-      await catchUpReady(page);
-      await tap([page.locator('[data-catch-up-replies]', { hasText: '4 replies' })], '4 replies');
-      await waitFor(
-        [page.locator('[data-catch-up-thread] [data-thread-strip="replies"]')],
-        'strip',
-      );
-      await waitFor(
-        [page.locator('[data-catch-up-thread-replies] [data-catch-up-message]')],
-        'replies',
-      );
-    },
-  },
   // Catch-up polish (10 Nov 2026): the kind sticker on every card, the replies
   // row (photos + full time on one line), comment words, the strip keys (one
   // action layer), link previews.
@@ -2983,25 +2828,6 @@ const SCREENS: Screen[] = [
     extra: (network) => seedCatchUpChatMain(network, NOW),
     url: `/activity?catchup=${CU_CHAT_MAIN_ENTRY}`,
     steps: (page) => kindStickerReady(page, 'chat-main', 'Chat'),
-  },
-  {
-    // "4 replies" on the main chat card: replier photos, bold count, the full
-    // last reply time on one line (never truncated; photos go first).
-    name: 'catch-up-replies-row',
-    seed: creator,
-    extra: (network) => seedCatchUpGroupMain(network, NOW),
-    url: `/activity?catchup=${CU_GROUP_MAIN_ENTRY}`,
-    steps: async (page) => {
-      await catchUpReady(page);
-      const row = page.locator('[data-catch-up-replies]', { hasText: '4 replies' });
-      await waitFor([row.locator('[data-catch-up-replies-photos]')], 'replier photos');
-      const time = row.locator('[data-catch-up-replies-time]');
-      await waitFor([time], 'last reply time');
-      const fits = await time.evaluate(
-        (el) => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height < 32,
-      );
-      expect(fits, 'the full time on one line').toBe(true);
-    },
   },
   {
     // A post reply's text tapped: the "Replies" sheet, "Reply to <name>" box,
@@ -3065,25 +2891,6 @@ const SCREENS: Screen[] = [
       const card = page.locator('[data-catch-up-card] [data-link-card][data-card-size="compact"]');
       await waitFor([card.getByText(COMMENT_TITLE, { exact: true })], 'preview title');
     },
-  },
-  {
-    // The thread view redo: the root at the top, the "N replies" divider with
-    // Add to Tasks, Forward and More actions on the root.
-    name: 'chat-thread-view-divider',
-    seed: creator,
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await tap(
-        [page.locator('[data-replies-row]', { hasText: '4 replies' }).first().locator('button')],
-        'replies row',
-      );
-      await waitFor(
-        [page.locator('[data-thread-view]').getByRole('button', { name: 'More actions' })],
-        'thread divider icons',
-      );
-    },
-    after: async (page) => assertRootReactionKey(page, 'chat-thread-view-divider'),
   },
   // Loading boxes (sweepBoxes): each read below never answers, and a fresh
   // browser holds nothing for the screen, so its boxes are what paints.
@@ -5257,19 +5064,6 @@ async function attributeStill(target: Locator, name: string): Promise<void> {
     last = now;
   }
   throw new Error(`${name} never settled`);
-}
-
-/** A thread's replies read (chat_messages by thread root): never answered, or a 500. */
-async function holdThreadPage(page: Page, mode: 'hang' | 'fail'): Promise<void> {
-  await page.route(
-    (url) =>
-      url.pathname.endsWith('/rest/v1/chat_messages') &&
-      (url.searchParams.get('thread_root_message_id') ?? '').startsWith('eq.'),
-    (route) =>
-      mode === 'fail'
-        ? route.fulfill({ status: 500, contentType: 'application/json', body: '{}' })
-        : undefined,
-  );
 }
 
 /** The newest top-level message text with no link or mention in it (a tap opens its thread). */
@@ -7917,24 +7711,6 @@ function reactionRows(
   }));
 }
 
-/** A channel's newest "4 replies" thread root, and its first reply. */
-function threadOf(network: HarnessNetwork, channel: string): { root: string; reply: string } {
-  const rows = (network.world.tables.chat_messages ?? []).filter((m) => m.channel_id === channel);
-  const counts = new Map<string, number>();
-  for (const m of rows) {
-    const root = m.thread_root_message_id;
-    if (typeof root === 'string') counts.set(root, (counts.get(root) ?? 0) + 1);
-  }
-  // The newest "4 replies" thread (the first such replies row on screen).
-  const at = (id: string): string => String(rows.find((m) => m.id === id)?.created_at ?? '');
-  const four = [...counts].filter(([, n]) => n === 4).map(([id]) => id);
-  const root = four.sort((a, b) => at(b).localeCompare(at(a)))[0] ?? '';
-  const replies = rows
-    .filter((m) => m.thread_root_message_id === root)
-    .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-  return { root, reply: String(replies[0]?.id ?? '') };
-}
-
 /** The DM's newest top-level text message from Priya (on screen when the DM opens). */
 let reactedDmId = '';
 function seedDmReactions(network: HarnessNetwork): void {
@@ -8040,38 +7816,6 @@ SCREENS.push(
     after: checkReactions('chat-reactions-chips'),
   },
   {
-    // The thread view: root chips at x16 above the strip (12 to it), reply
-    // chips on the x60 column.
-    name: 'chat-thread-reactions',
-    seed: creator,
-    extra: (network) => {
-      const { root, reply } = threadOf(network, THREAD_DM);
-      (network.world.tables.chat_reactions ??= []).push(
-        ...reactionRows('message_id', root, [[ME, '👍']], { channel_id: THREAD_DM }),
-        ...reactionRows(
-          'message_id',
-          reply,
-          [
-            [ME, '✅'],
-            [PEER, '❤️'],
-          ],
-          { channel_id: THREAD_DM },
-        ),
-      );
-    },
-    url: '/chat',
-    steps: async (page) => {
-      await openChat(page, MAYA_NAME);
-      await tap(
-        [page.locator('[data-replies-row]', { hasText: '4 replies' }).first().locator('button')],
-        'replies row',
-      );
-      await waitFor([page.locator('[data-thread-view] [data-reaction-chips]').first()], 'chips');
-      await expect(page.locator('[data-thread-view] [data-reaction-chips]')).toHaveCount(2);
-    },
-    after: checkReactions('chat-thread-reactions', 2),
-  },
-  {
     // A catch-up card: the comment's chips under its text; reacting never
     // marks the card read.
     name: 'catch-up-card-reactions',
@@ -8095,32 +7839,6 @@ SCREENS.push(
       );
     },
     after: checkReactions('catch-up-card-reactions'),
-  },
-  {
-    // Catch up's thread view: root chips at x16 over the strip, a reply's at x60.
-    name: 'catch-up-thread-reactions',
-    seed: creator,
-    extra: (network) => {
-      seedCatchUpGroupMain(network, NOW);
-      const { root, reply } = threadOf(network, THREAD_GROUP);
-      (network.world.tables.chat_reactions ??= []).push(
-        ...reactionRows('message_id', root, [[ME, '👍']], { channel_id: THREAD_GROUP }),
-        ...reactionRows('message_id', reply, [[COLLEAGUE_A, '✅']], {
-          channel_id: THREAD_GROUP,
-        }),
-      );
-    },
-    url: `/activity?catchup=${CU_GROUP_MAIN_ENTRY}`,
-    steps: async (page) => {
-      await catchUpReady(page);
-      await tap([page.locator('[data-catch-up-replies]', { hasText: '4 replies' })], '4 replies');
-      await waitFor(
-        [page.locator('[data-catch-up-thread] [data-reaction-chips]').first()],
-        'thread chips',
-      );
-      await expect(page.locator('[data-catch-up-thread] [data-reaction-chips]')).toHaveCount(2);
-    },
-    after: checkReactions('catch-up-thread-reactions', 2),
   },
   {
     // The one emoji drawer (ui/EmojiSheet) opened from a comment's menu "+"
@@ -8267,15 +7985,6 @@ async function capture(screen: Screen, page: Page): Promise<void> {
 
 // Check 14 (alignment rules 1, 2, 3, 5): the screens and the family each measures.
 const ALIGN_SCREENS: Readonly<Record<string, AlignScope>> = {
-  'chat-thread-screen': 'chat-thread',
-  'chat-thread-view-divider': 'chat-thread',
-  'chat-thread-replies': 'chat-thread',
-  'catch-up-thread-full': 'catch-up-thread',
-  'catch-up-thread-empty': 'catch-up-thread',
-  'catch-up-thread-replies': 'catch-up-thread',
-  'chat-replies-row': 'chat-replies-row',
-  'chat-replies-row-today': 'chat-replies-row',
-  'chat-replies-row-older': 'chat-replies-row',
   // Comments as a chat (11 Nov 2026): the comment thread is chat's thread view
   // (same frame, strip and rows), so chat's measure; the post and brief screens
   // carry their own (one text column, one right edge, text off the hairline).
@@ -8301,7 +8010,6 @@ const MESSAGE_FAMILY_SCREENS: Readonly<Record<string, MessageFamilyWant>> = {
   'chat-thread': { seen: true },
   'chat-thread-group': {},
   'chat-date-lines': { dateLines: 3 },
-  'chat-replies-row': {},
   'post-detail': {},
   'brief-comments': {},
   // 12 Nov 2026: plan comments are chat family rows (ThreadCommentRow) under
@@ -8318,9 +8026,9 @@ const MESSAGE_FAMILY_SCREENS: Readonly<Record<string, MessageFamilyWant>> = {
   'catch-up-many-comments': {},
   'catch-up-thread-mention': {},
   'catch-up-thread-reply-card': {},
-  // The thread opened by a tap while its replies read hangs (no placeholders:
-  // none of its replies are still to land).
-  'chat-thread-tap-open': { rows: false },
+  // Chat replies (7 Dec 2026): quoted rows keep the family's columns.
+  'chat-reply-quotes': {},
+  'catch-up-chat-quotes': {},
 };
 
 // The screens that list ui/ListCards (Pipeline, Briefs, Assets, the Chat
@@ -8362,11 +8070,6 @@ const LIST_CARD_SCREENS = new Set([
 // measures the last row on the reply box, a short thread's spare room at the
 // top and no focus on touch, phone and laptop, light and dark.
 const THREAD_ON_BOX_SCREENS: ReadonlySet<string> = new Set([
-  'chat-thread-screen',
-  'chat-thread-screen-plan',
-  'chat-thread-replies',
-  'chat-thread-reactions',
-  'chat-thread-tap-open',
   'post-comment-thread',
   'post-comment-thread-files',
   'post-comment-thread-two-days',
@@ -8512,7 +8215,6 @@ const LAPTOP_DARK_SCREENS = new Set([
   'catch-up-tray-chat',
   'catch-up-recording',
   'catch-up-voice-chip',
-  'catch-up-thread-full',
   'catch-up-chat-main',
   'catch-up-long-name',
   'catch-up-long-title',
@@ -8530,18 +8232,12 @@ const LAPTOP_DARK_SCREENS = new Set([
   'catch-up-feedback',
   'catch-up-not-sent',
   'catch-up-error',
-  'chat-thread-view-divider',
   // Alignment and one thread strip (9 Nov 2026): phone and laptop, light and dark.
   // Activity twins Plan (10 Nov 2026): phone and laptop, light and dark.
   'activity-sections',
   'activity-rows',
   'boxes-activity',
-  'chat-thread-replies',
-  'catch-up-thread-empty',
-  'catch-up-thread-replies',
   // Thread times and the replies row (9 Nov 2026): phone and laptop, light and dark.
-  'chat-replies-row-today',
-  'chat-replies-row-older',
   // One search, the top bar and the chip row (decisions A to F): phone and
   // laptop, light and dark. The top bar of the six list screens is shot on
   // their base screens above (pipeline, briefs-approver, assets, plan-tab,

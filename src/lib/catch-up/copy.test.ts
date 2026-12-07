@@ -58,7 +58,8 @@ const stage = entry(
 
 describe('catch up copy', () => {
   it('kinds', () => {
-    expect(catchUpCardKind(threadMention)).toBe('chat-thread');
+    // 7 Dec 2026: an old thread mention is its chat's card.
+    expect(catchUpCardKind(threadMention)).toBe('chat-main');
     expect(catchUpCardKind(mainMention)).toBe('chat-main');
     expect(catchUpCardKind(started)).toBe('thread-started');
     expect(catchUpCardKind(comment)).toBe('comment');
@@ -66,9 +67,8 @@ describe('catch up copy', () => {
   });
 
   it('kickers and titles', () => {
-    expect(catchUpKicker(threadMention)).toBe('Thread in Launch');
-    expect(catchUpTitle(threadMention, 'Watch launch')).toBe('Watch launch');
-    expect(catchUpTitle(threadMention)).toBe('Thread');
+    expect(catchUpKicker(threadMention)).toBe('Launch');
+    expect(catchUpTitle(threadMention)).toBe('Launch');
     expect(catchUpKicker(mainMention)).toBe('Launch');
     expect(catchUpTitle(mainMention)).toBe('Launch');
     expect(catchUpKicker(started)).toBe('Thread on a post · Launch');
@@ -91,7 +91,7 @@ describe('catch up copy', () => {
   });
 
   it('reply box hints only for chat and comment cards', () => {
-    expect(catchUpReplyHint(threadMention)).toBe('Reply in thread');
+    expect(catchUpReplyHint(threadMention)).toBe('Message Launch');
     expect(catchUpReplyHint(started)).toBe('Reply in thread');
     expect(catchUpReplyHint(mainMention)).toBe('Message Launch');
     expect(catchUpReplyHint(comment)).toBe('Reply');

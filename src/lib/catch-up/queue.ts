@@ -14,16 +14,16 @@ import {
 } from '@/components/pages/activity/data';
 
 /** What a card is about. */
-export type CatchUpItemKind = 'post' | 'brief' | 'plan-item' | 'idea' | 'chat-main' | 'chat-thread';
+export type CatchUpItemKind = 'post' | 'brief' | 'plan-item' | 'idea' | 'chat-main';
 
 /** One card: an item and every unread entry the person holds for it. */
 export interface CatchUpItem {
-  /** Stable key: post:<id>, brief:<id>, plan_item:<id>, chat:<channel>, thread:<channel>:<root>. */
+  /** Stable key: post:<id>, brief:<id>, plan_item:<id>, chat:<channel>. */
   key: string;
   kind: CatchUpItemKind;
   /** The item's id (post, brief, plan item, channel). */
   entityId: string;
-  /** chat-thread only: the thread's root message. */
+  /** Always null since 7 Dec 2026 (chat replies are quotes, no thread cards). */
   threadRootId: string | null;
   workspaceId: string;
   /** The newest card-making entry: names the card, carries the woken comment or message. */
@@ -35,8 +35,8 @@ export interface CatchUpItem {
   /** The newest card-making entry's time (the queue order). */
   latestAt: string;
   /**
-   * 'threads': a stand-in card (an unread thread, catch-up/threads.ts, or a
-   * chat with unread messages and no inbox entry, catch-up/tab-store.ts). Its
+   * 'threads': a stand-in card (a chat with unread messages and no inbox
+   * entry, catch-up/tab-store.ts). Its
    * entries are stand-ins, never inbox ids: a decision writes the chat's read
    * point only. Absent on every inbox card.
    */
@@ -82,21 +82,15 @@ export function itemOf(
   item: ActivityItem,
 ): { key: string; kind: CatchUpItemKind; entityId: string; threadRootId: string | null } | null {
   if (item.entityId === null) return null;
+  // 7 Dec 2026: chat replies are WhatsApp quotes, so every chat entry (an old
+  // thread reply's too) belongs to its chat's one card.
   if (isChatRow(item)) {
-    const root = item.threadRootId ?? null;
-    return root !== null
-      ? {
-          key: `thread:${item.entityId}:${root}`,
-          kind: 'chat-thread',
-          entityId: item.entityId,
-          threadRootId: root,
-        }
-      : {
-          key: `chat:${item.entityId}`,
-          kind: 'chat-main',
-          entityId: item.entityId,
-          threadRootId: null,
-        };
+    return {
+      key: `chat:${item.entityId}`,
+      kind: 'chat-main',
+      entityId: item.entityId,
+      threadRootId: null,
+    };
   }
   if (item.entityType === 'post') {
     return {

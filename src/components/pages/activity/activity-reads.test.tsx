@@ -98,7 +98,6 @@ import {
 } from '@/components/pages/activity/data';
 import { READ_FRESH_MS, resetSessionReads } from '@/lib/session-read';
 import { INBOX_CHANGED_EVENT } from '@/lib/events';
-import { resetThreadsStore, setThreads } from '@/lib/catch-up/threads';
 
 // NotificationsPage reads the one unread count from the shell's inbox store
 // (Part 6, 10 Nov 2026); these renders have no shell, so the store is a stub.
@@ -236,7 +235,6 @@ afterEach(() => {
   root = null;
   document.body.innerHTML = '';
   resetSessionReads();
-  resetThreadsStore();
   vi.useRealTimers();
 });
 
@@ -460,24 +458,10 @@ describe('Activity: the bell press prefetch', () => {
 });
 
 describe('Activity: chips only, no catch-up rows (13 Nov 2026)', () => {
-  it('unread and an unread thread held: still no solid row, no lead slot, empty top bar slots', async () => {
+  it('unread held: still no solid row, no lead slot, empty top bar slots', async () => {
     inboxUnread.count = 20;
     render();
     await settle();
-    act(() =>
-      setThreads('w1', [
-        {
-          channelId: 'c1',
-          rootId: 'm1',
-          replyCount: 2,
-          lastReplyAt: new Date().toISOString(),
-          lastReplyId: 'm3',
-          lastReplySender: null,
-          lastReplyBody: 'On it',
-          unread: true,
-        },
-      ]),
-    );
     expect(document.querySelector('[data-list-card-solid]')).toBeNull();
     expect(document.querySelector('[data-shell="lead"]')).toBeNull();
     expect(document.querySelector('[data-topbar-catch-up], [data-topbar-threads]')).toBeNull();

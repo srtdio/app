@@ -164,7 +164,7 @@ test(
   },
 );
 
-test('2: a layer is one step: thread view and contact sheet close on back and stay in the chat', async ({
+test('2: a layer is one step: the contact sheet closes on back and stays in the chat', async ({
   page,
 }) => {
   const network = await installHarnessNetwork(page);
@@ -185,23 +185,6 @@ test('2: a layer is one step: thread view and contact sheet close on back and st
   await page.locator('[data-contact-open]').click();
   await contactClose.click();
   await expect(contactClose).toHaveCount(0);
-  await page.goBack();
-  await expectList(page);
-  expectClean(network);
-});
-
-test('2b: the thread view closes on back (its fade) and stays in the chat', async ({ page }) => {
-  const network = await installHarnessNetwork(page);
-  await page.goto('/chat');
-  await openFromList(page, 'Maya Chen');
-  const chatUrl = page.url();
-  await page.locator('[data-thread-open="replies"]', { hasText: '4 replies' }).click();
-  const view = page.locator('[data-thread-view]');
-  await expect(view).toHaveCSS('opacity', '1');
-  await page.goBack();
-  await expect(view).toHaveCount(0);
-  expect(page.url()).toBe(chatUrl);
-  await expect(page.locator('[data-msg-id]').first()).toBeVisible();
   await page.goBack();
   await expectList(page);
   expectClean(network);

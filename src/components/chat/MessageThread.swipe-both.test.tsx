@@ -258,7 +258,8 @@ describe('the whole row is the grab area, own rows as freely as others', () => {
     const icon = SwipeDeleteIcon({});
     const cls = String((icon.props as { className?: string }).className);
     expect(cls).toContain('h-8 w-8');
-    expect(cls).toContain('right-0');
+    // On the row's own right edge, 16 in (7 Dec 2026: the whole row slides).
+    expect(cls).toContain('right-4');
     expect(cls).toContain('bg-panel-3 text-bad');
     expect(cls).toContain('data-[armed]:bg-accent data-[armed]:text-accent-fg');
     expect(cls).toContain('scale-0');
@@ -448,6 +449,8 @@ describe('paintRowSwipe', () => {
     const attrs = new Set<string>();
     return {
       style: {} as Record<string, string>,
+      // Not inside a row: paintRowSwipe slides the element itself.
+      closest: () => null,
       toggleAttribute: (name: string, on?: boolean) => {
         if (on === true) attrs.add(name);
         else attrs.delete(name);

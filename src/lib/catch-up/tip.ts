@@ -1,19 +1,25 @@
-// Catch up's thread tip (10 Nov 2026): gone for good on Got it, on the first
-// thread opened from a card, or after 3 catch-up opens showed it (once per
-// open). Per user in localStorage (the chat hold tip's pattern); a failing
-// storage falls back to once per page load.
+// Catch up's reply tip (7 Dec 2026): the rule every Sorted tip follows (lib/
+// chat/thread-tip.ts): each Got it hides it for that catch-up open; it goes
+// for good after the third Got it, or once the account is 3 days old. Per
+// user in localStorage; a failing storage falls back to once per page load.
 
-import type { TipStorage } from '@/lib/chat/thread-tip';
+import {
+  addTipDismissal,
+  pastTipAge,
+  readTipCount,
+  TIP_MAX_DISMISSALS,
+  type TipStorage,
+} from '@/lib/chat/thread-tip';
 
-export const THREAD_TIP_TEXT = 'Tap a message to reply in thread.';
-export const THREAD_TIP_TEXT_LAPTOP = 'Click a message to reply in thread.';
+/** Chat cards (7 Dec 2026): a tap or swipe quotes the message, as in the chat. */
+export const THREAD_TIP_TEXT = 'Tap or swipe a message to reply.';
+export const THREAD_TIP_TEXT_LAPTOP = 'Click a message to reply.';
 export const COMMENT_TIP_TEXT = 'Tap a comment to reply to it.';
 export const COMMENT_TIP_TEXT_LAPTOP = 'Click a comment to reply to it.';
-export const THREAD_TIP_MAX_SHOWS = 3;
 
-/** A card's words family: chat cards say thread, every other card says comment. Pure. */
+/** A card's words family: chat cards say message, every other card says comment. Pure. */
 export function wordsFamily(kind: string): 'chat' | 'comment' {
-  return kind === 'chat-main' || kind === 'chat-thread' ? 'chat' : 'comment';
+  return kind === 'chat-main' ? 'chat' : 'comment';
 }
 
 /** The tip's text by family and width. Pure. */
@@ -22,40 +28,38 @@ export function tipText(family: 'chat' | 'comment', laptop: boolean): string {
   return laptop ? COMMENT_TIP_TEXT_LAPTOP : COMMENT_TIP_TEXT;
 }
 
-const goneThisLoad = new Set<string>();
-const keyOf = (userId: string): string => `srtd:catchUp:threadTip:${userId}`;
+const shownWithoutStorage = new Set<string>();
+const keyOf = (userId: string): string => `srtd:catchUp:replyTip:${userId}`;
 
-function safe<T>(run: () => T): T | null {
+function local(): TipStorage | null {
   try {
-    return run();
+    return window.localStorage;
   } catch {
     return null;
   }
 }
-const local = (): TipStorage | null => safe(() => window.localStorage);
-const read = (userId: string, storage: TipStorage | null): string | null =>
-  safe(() => storage?.getItem(keyOf(userId)) ?? null);
 
 /** Whether the tip may show on this catch-up open. */
-export function threadTipVisible(userId: string, storage = local()): boolean {
-  if (userId === '' || goneThisLoad.has(userId)) return false;
-  const got = read(userId, storage);
-  return got !== 'done' && Number(got ?? 0) < THREAD_TIP_MAX_SHOWS;
+export function threadTipVisible(
+  userId: string,
+  input: { joinedAt?: string | null; nowMs?: number } = {},
+  storage = local(),
+): boolean {
+  if (userId === '' || pastTipAge(input.joinedAt, input.nowMs ?? Date.now())) return false;
+  const count = readTipCount(storage, keyOf(userId));
+  if (count === null) return !shownWithoutStorage.has(userId);
+  return count < TIP_MAX_DISMISSALS;
 }
 
-/** It showed on this open (once per open). */
+/** It showed while storage fails: not again this load. */
 export function noteThreadTipShown(userId: string, storage = local()): void {
-  const got = read(userId, storage);
-  if (got === 'done') return;
-  safe(() => storage?.setItem(keyOf(userId), String(Number(got ?? 0) + 1)));
-  if (read(userId, storage) === null) goneThisLoad.add(userId);
+  if (readTipCount(storage, keyOf(userId)) === null) shownWithoutStorage.add(userId);
 }
 
-/** Got it, or a thread opened from a card: never again. */
+/** Got it: hidden for this open; the third one retires the tip. */
 export function dismissThreadTip(userId: string, storage = local()): void {
-  goneThisLoad.add(userId);
-  safe(() => storage?.setItem(keyOf(userId), 'done'));
+  addTipDismissal(storage, keyOf(userId));
 }
 
 /** Test seam. */
-export const resetThreadTip = (): void => goneThisLoad.clear();
+export const resetThreadTip = (): void => shownWithoutStorage.clear();

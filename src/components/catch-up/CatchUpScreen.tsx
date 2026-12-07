@@ -16,6 +16,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { useOptionalSession } from '@/lib/session-context';
 import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react';
 import { cn } from '@/lib/cn';
 import { supabase } from '@/lib/supabase';
@@ -30,7 +31,7 @@ import { env } from '@/lib/env';
 import { appPresignCache } from '@/lib/shared-presign';
 import { dialogIn, dialogOut, itemIn, riseIn, riseOut, type Played } from '@/lib/motion';
 import { Backdrop } from '@/components/ui/Backdrop';
-import { Button } from '@/components/ui/Button';
+import { Button, ClearButton } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import {
   ICON_SIZE,
@@ -91,6 +92,7 @@ import { CatchUpThreadView } from '@/components/catch-up/CatchUpThreadView';
 import { ThreadViewHeader } from '@/components/chat/ThreadView';
 import { REPLY_TITLE, type ReplyPlace } from '@/lib/chat/thread-rail';
 import { CatchUpReply } from '@/components/catch-up/CatchUpReply';
+import { ReplyQuoteBox } from '@/components/chat/ReplyQuote';
 import { CatchUpEnd } from '@/components/catch-up/CatchUpEnd';
 import { useCatchUpActions } from '@/components/catch-up/CatchUpActionLayer';
 import { firstName } from '@/components/catch-up/CatchUpRows';
@@ -155,8 +157,6 @@ export function cardReplyTarget(item: CatchUpItem): CatchUpReplyTarget {
   switch (item.kind) {
     case 'chat-main':
       return { kind: 'chat', channelId: item.entityId, threadRootId: null };
-    case 'chat-thread':
-      return { kind: 'chat', channelId: item.entityId, threadRootId: item.threadRootId };
     case 'post':
     case 'brief':
       return {
@@ -212,7 +212,7 @@ export function replyHint(
     if (!inThread) return 'Comment';
     return rootAuthorName !== null ? `Reply to ${firstName(rootAuthorName)}` : 'Reply';
   }
-  if (inThread || item.kind === 'chat-thread') return 'Reply in thread';
+  if (inThread) return 'Reply in thread';
   return `Message ${item.lead.chatName ?? item.lead.actorName ?? 'chat'}`;
 }
 
@@ -298,7 +298,12 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
   const [retryTick, setRetryTick] = useState(0);
   // The card box's text + @ picks: they move into the thread sheet's box and back.
   const [draft, setDraft] = useState<CatchUpDraft>(EMPTY_DRAFT);
-  const [tipOn, setTipOn] = useState(() => threadTipVisible(currentUserId));
+  // A chat card's Reply (7 Dec 2026, WhatsApp): the quoted row above its box.
+  const [chatQuote, setChatQuote] = useState<{ cardKey: string; row: CatchUpMessageRow } | null>(
+    null,
+  );
+  const joinedAt = useOptionalSession()?.session?.user.created_at ?? null;
+  const [tipOn, setTipOn] = useState(() => threadTipVisible(currentUserId, { joinedAt }));
   const tipNotedRef = useRef(false);
   const threadInputRef = useRef<HTMLTextAreaElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -328,7 +333,11 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
     // (inside an open thread, the box takes focus).
     onReply: (target) => {
       if (threadOpenRef.current) threadInputRef.current?.focus({ preventScroll: true });
-      else
+      else if (target.item.kind === 'chat-main') {
+        // A chat card: the row's quote above the card's box (no thread).
+        setChatQuote({ cardKey: target.item.key, row: target.row });
+        inputRef.current?.focus({ preventScroll: true });
+      } else
         openRowThreadRef.current(
           target.row.kind === 'message' && target.row.threadRoot !== undefined
             ? target.row.threadRoot
@@ -387,14 +396,19 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
     if (current !== null && currentBody === 'skip') cu.skip(current.key);
   }, [current, currentBody, cu]);
 
-  // The thread tip: on cards whose rows open threads, never while typing;
-  // counted once per catch-up open, never per card render.
-  const tipShown = tipOn && typeof currentBody === 'object' && currentBody.threads && !typing;
+  // The reply tip: on chat cards and on cards whose rows open threads, never
+  // while typing; noted once per catch-up open, never per card render.
+  const tipShown =
+    tipOn &&
+    typeof currentBody === 'object' &&
+    (currentBody.threads || current?.kind === 'chat-main') &&
+    !typing;
   useEffect(() => {
     if (!tipShown || tipNotedRef.current) return;
     tipNotedRef.current = true;
     noteThreadTipShown(currentUserId);
   }, [tipShown, currentUserId]);
+  // Got it: hidden for this open, counted toward the third.
   const dropTip = (): void => {
     setTipOn(false);
     dismissThreadTip(currentUserId);
@@ -451,20 +465,19 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
       if (current === null) return;
       flushSync(() => setThread({ cardKey: current.key, root, kind, target, data: null }));
       if (laptop || focus) threadInputRef.current?.focus({ preventScroll: true });
-      dropTip();
+      // The tip has done its job for this open (not a Got it: not counted).
+      setTipOn(false);
       void readCatchUpThread(supabase, {
         workspaceId,
         kind,
         root,
-        channelId:
-          current.kind === 'chat-main' || current.kind === 'chat-thread' ? current.entityId : null,
+        channelId: current.kind === 'chat-main' ? current.entityId : null,
       }).then((data) =>
         setThread((prev) =>
           prev !== null && prev.root.id === root.id ? { ...prev, data: data ?? 'error' } : prev,
         ),
       );
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [current, workspaceId, laptop],
   );
   // The window (phone) and the sheet (laptop) open and close in place.
@@ -481,36 +494,15 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
     openThread(root, kind, target);
   };
 
-  // Where a tapped row's thread lives on the current card. A chat-thread card
-  // has one thread: any row opens it (its root). Plan items and Bank ideas
-  // read plan_item_comments replies and send through plan_item_comment_send.
+  // Where a tapped row's thread lives on the current card (comment cards: one
+  // level of replies). A chat card has no threads (7 Dec 2026: replies are
+  // WhatsApp quotes). Plan items and Bank ideas read plan_item_comments
+  // replies and send through plan_item_comment_send.
   const openRowThread = (row: CatchUpMessageRow, focus = false): void => {
     if (current === null) return;
-    const raw = bodies.get(current.key);
-    const ready = raw !== undefined && raw !== 'skip' && raw !== 'error' ? raw : null;
     switch (current.kind) {
       case 'chat-main':
-        openThread(
-          row,
-          'chat',
-          { kind: 'chat', channelId: current.entityId, threadRootId: row.id },
-          focus,
-        );
         return;
-      case 'chat-thread': {
-        const root = ready?.cardRoot ?? row;
-        openThread(
-          root,
-          'chat',
-          {
-            kind: 'chat',
-            channelId: current.entityId,
-            threadRootId: current.threadRootId ?? root.id,
-          },
-          focus,
-        );
-        return;
-      }
       case 'post':
       case 'brief':
         openThread(
@@ -722,7 +714,15 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
   };
   const send = (sentKey: string, target: CatchUpReplyTarget, payload: CatchUpSend): void => {
     const id = newMessageId();
-    const message = selfMessage(id, payload.text);
+    const quoted = chatQuote !== null && chatQuote.cardKey === sentKey ? chatQuote.row : null;
+    const message: SentMessage =
+      quoted !== null
+        ? {
+            ...selfMessage(id, payload.text),
+            quote: { author: quoted.author.name, text: quoted.text },
+          }
+        : selfMessage(id, payload.text);
+    if (quoted !== null) setChatQuote(null);
     payloads.current.set(id, { send: payload, target });
     setSent((prev) => {
       const out = new Map(prev);
@@ -873,7 +873,13 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
     const raw = bodies.get(key);
     const ready = raw !== undefined && raw !== 'skip' && raw !== 'error' ? raw : null;
     const inCardThread = cardThreadTarget(current, ready);
-    const cardTarget = inCardThread ?? cardReplyTarget(current);
+    const quoteHere = chatQuote !== null && chatQuote.cardKey === key ? chatQuote.row : null;
+    // A quoted chat row: the send replies to it (reply_to_message_id).
+    const cardTarget =
+      inCardThread ??
+      (quoteHere !== null && current.kind === 'chat-main'
+        ? { kind: 'chat' as const, channelId: current.entityId, threadRootId: quoteHere.id }
+        : cardReplyTarget(current));
     const threadKey = thread !== null ? `${key}#${thread.root.id}` : key;
     const replyFor = (target: CatchUpReplyTarget, sentKey: string, hint: string): ReactElement => (
       <CatchUpReply
@@ -912,15 +918,29 @@ export function CatchUpScreen(props: CatchUpScreenProps): ReactElement {
             tint={tint}
             typing={phoneTyping ? { onHideKeyboard: hideKeyboard, onRead: typingRead } : null}
             menu={menuFor(current, ready)}
-            reply={replyFor(
-              cardTarget,
-              key,
-              replyHint(
-                current,
-                inCardThread !== null,
-                targetRootOf(ready, inCardThread)?.author.name ?? null,
-              ),
-            )}
+            reply={
+              <>
+                {quoteHere !== null ? (
+                  <ReplyQuoteBox
+                    author={quoteHere.author.name}
+                    preview={quoteHere.text}
+                    className="mb-2"
+                    trailing={
+                      <ClearButton aria-label="Cancel reply" onClick={() => setChatQuote(null)} />
+                    }
+                  />
+                ) : null}
+                {replyFor(
+                  cardTarget,
+                  key,
+                  replyHint(
+                    current,
+                    inCardThread !== null,
+                    targetRootOf(ready, inCardThread)?.author.name ?? null,
+                  ),
+                )}
+              </>
+            }
             tip={
               tipShown
                 ? { text: tipText(wordsFamily(current.kind), laptop), onDismiss: dropTip }

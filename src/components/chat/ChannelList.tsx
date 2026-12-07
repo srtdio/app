@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ComponentType, PointerEvent, ReactElement, ReactNode } from 'react';
 import { stripFormat } from '@srtdio/comments';
-import { threadPreviewLine } from '@/lib/chat/thread-signals';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { createPressIntent, type PressIntent } from '@/lib/chat/press-intent';
@@ -22,7 +21,6 @@ import {
   listScreenChipRow,
 } from '@/components/shell/ListScreen';
 import { useTabCatchUp } from '@/components/catch-up/TabCatchUp';
-import { useWorkspaceThreads } from '@/lib/catch-up/threads';
 import { TopbarPlus, useTopbarActions } from '@/components/shell/topbar-actions';
 import { selectCountLabel } from '@/components/ui/SelectBar';
 import { SortMenu, type SortOption } from '@/components/ui/SortMenu';
@@ -424,10 +422,6 @@ export function channelListError(onRetry: () => void): ReactElement {
  */
 export function previewLine(summary: ConversationSummary): string {
   if (summary.lastMessageText === '') return '';
-  // L5 (2): the newest message is a thread reply: "<Name> in thread: <first line>".
-  if (summary.inThread === true) {
-    return threadPreviewLine(summary.lastMessagePrefix ?? 'Someone', summary.lastMessageText);
-  }
   const prefix = summary.lastMessagePrefix !== undefined ? `${summary.lastMessagePrefix}: ` : '';
   return `${prefix}${stripFormat(summary.lastMessageText)}`;
 }
@@ -572,11 +566,7 @@ export function channelRowParts(props: {
       <span {...(hasMessage ? {} : { className: 'text-fg-3' })}>
         {previewIcon !== null && hasMessage ? (
           <>
-            {summary.lastMessagePrefix !== undefined
-              ? summary.inThread === true
-                ? `${summary.lastMessagePrefix} in thread: `
-                : `${summary.lastMessagePrefix}: `
-              : ''}
+            {summary.lastMessagePrefix !== undefined ? `${summary.lastMessagePrefix}: ` : ''}
             <SummaryGlyph icon={previewIcon} className="mr-1" />
             {summary.lastMessageText}
           </>
@@ -1294,15 +1284,12 @@ export function ChannelList(props: ChannelListProps): ReactElement {
   // registry, never per row.
   const { session } = useSession();
   const currentUserId = session?.user.id ?? null;
-  // Chat catch up (13 Nov 2026): unread chats (plain messages too) and unread
-  // threads, one row above the chips; it replaces Activity's Threads.
-  const catchUpThreads = useWorkspaceThreads(listWorkspaceId);
+  // Chat catch up: unread chats (replies included), one row above the chips.
   const catchUp = useTabCatchUp({
     tabs: CHAT_CATCH_UP,
     userId: currentUserId,
     workspaceId: listWorkspaceId,
     chat: {
-      threads: catchUpThreads,
       conversations: state.status === 'ready' ? state.conversations : null,
       markConversationRead,
     },

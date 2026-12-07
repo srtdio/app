@@ -1,9 +1,11 @@
-// The thread's tip (H6, 10 Nov 2026): "Tap a message to reply in thread."
-// above the composer. It goes for good on Got it, on the first thread the user
-// opens, or after it has shown in 3 chat opens (counted once per open). The flag lives in localStorage; every read and write is in a
-// try/catch. When storage throws (private mode, quota, blocked), the tip is
-// shown once per page load instead: the first chat that shows it marks it
-// shown in memory, so later chats in the same load stay quiet.
+// The chat's reply tip (7 Dec 2026, WhatsApp replies): "Tap or swipe a
+// message to reply." above the composer ("Click a message to reply." on a
+// laptop). The tip rule every Sorted tip follows: each Got it hides it for that
+// chat open; it goes for good after the third Got it, or once the account is
+// 3 days old, whichever comes first. Per device: the Got it count lives in
+// localStorage (a new key, so people who dismissed the old thread tip see this
+// one too); every read and write is in a try/catch. When storage throws
+// (private mode, quota, blocked), the tip is shown once per page load instead.
 
 /** The slice of Web Storage the tip uses (localStorage, or a test fake). */
 export interface TipStorage {
@@ -11,26 +13,22 @@ export interface TipStorage {
   setItem: (key: string, value: string) => void;
 }
 
-export const HOLD_TIP_TEXT = 'Tap a message to reply in thread.';
+export const HOLD_TIP_TEXT = 'Tap or swipe a message to reply.';
 /** The laptop wording: a mouse clicks. */
-export const HOLD_TIP_TEXT_LAPTOP = 'Click a message to reply in thread.';
-/** Chat opens the tip shows in before it goes for good. */
-export const HOLD_TIP_MAX_SHOWS = 3;
+export const HOLD_TIP_TEXT_LAPTOP = 'Click a message to reply.';
 export const HOLD_TIP_DISMISS = 'Got it';
+/** Got its after which a tip goes for good. */
+export const TIP_MAX_DISMISSALS = 3;
+/** An account this old (days since sign-up) sees no tips. */
+export const TIP_MAX_AGE_DAYS = 3;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The per-user storage key. Pure. */
+/** The per-user Got it counter key. Pure. */
 export function holdTipKey(userId: string): string {
-  return `srtd:chat:holdTip:${userId}`;
+  return `srtd:chat:replyTip:${userId}`;
 }
 
-/** The per-user shows counter key. Pure. */
-export function holdTipShowsKey(userId: string): string {
-  return `srtd:chat:holdTipShows:${userId}`;
-}
-
-// Users whose tip was dismissed this load, and users it was shown to while
-// storage failed (the once-per-load fallback).
-const dismissedThisLoad = new Set<string>();
+// Users the tip was shown to while storage failed (the once-per-load fallback).
 const shownWithoutStorage = new Set<string>();
 
 function defaultStorage(): TipStorage | null {
@@ -41,64 +39,63 @@ function defaultStorage(): TipStorage | null {
   }
 }
 
-/** Read the stored flag: true seen, false not seen, null storage failed. */
-function readSeen(userId: string, storage: TipStorage | null): boolean | null {
+/** A stored Got it count: a number, 0 when none, null when storage failed. */
+export function readTipCount(storage: TipStorage | null, key: string): number | null {
   if (storage === null) return null;
   try {
-    return storage.getItem(holdTipKey(userId)) === '1';
+    const n = Number(storage.getItem(key) ?? 0);
+    return Number.isFinite(n) ? n : 0;
   } catch {
     return null;
   }
 }
 
-/** Whether the tip shows for this user now. */
-export function shouldShowHoldTip(
-  userId: string,
-  storage: TipStorage | null = defaultStorage(),
-): boolean {
-  if (userId === '' || dismissedThisLoad.has(userId)) return false;
-  const seen = readSeen(userId, storage);
-  if (seen === null) return !shownWithoutStorage.has(userId);
-  return !seen;
+/** One more Got it (best effort). */
+export function addTipDismissal(storage: TipStorage | null, key: string): void {
+  if (storage === null) return;
+  try {
+    storage.setItem(key, String((readTipCount(storage, key) ?? 0) + 1));
+  } catch {
+    // Storage refused: the caller hides the tip for this open anyway.
+  }
 }
 
-/**
- * The tip painted in one chat open (call once per open): the third show
- * retires it. Under a failing storage it will not show again this load.
- */
+/** Whether an account (its sign-up time) is past the tip age. Unknown: not past. Pure. */
+export function pastTipAge(joinedAt: string | null | undefined, nowMs: number): boolean {
+  if (joinedAt === null || joinedAt === undefined) return false;
+  const at = Date.parse(joinedAt);
+  return !Number.isNaN(at) && nowMs - at >= TIP_MAX_AGE_DAYS * DAY_MS;
+}
+
+/** Whether the chat's reply tip shows for this user now. */
+export function shouldShowHoldTip(
+  userId: string,
+  input: { joinedAt?: string | null; nowMs?: number } = {},
+  storage: TipStorage | null = defaultStorage(),
+): boolean {
+  if (userId === '' || pastTipAge(input.joinedAt, input.nowMs ?? Date.now())) return false;
+  const count = readTipCount(storage, holdTipKey(userId));
+  if (count === null) return !shownWithoutStorage.has(userId);
+  return count < TIP_MAX_DISMISSALS;
+}
+
+/** The tip painted while storage fails: not again this load. */
 export function noteHoldTipShown(
   userId: string,
   storage: TipStorage | null = defaultStorage(),
 ): void {
-  if (readSeen(userId, storage) === null || storage === null) {
-    shownWithoutStorage.add(userId);
-    return;
-  }
-  try {
-    const shows = (Number(storage.getItem(holdTipShowsKey(userId))) || 0) + 1;
-    storage.setItem(holdTipShowsKey(userId), String(shows));
-    if (shows >= HOLD_TIP_MAX_SHOWS) storage.setItem(holdTipKey(userId), '1');
-  } catch {
-    shownWithoutStorage.add(userId);
-  }
+  if (readTipCount(storage, holdTipKey(userId)) === null) shownWithoutStorage.add(userId);
 }
 
-/** Got it, or the first thread opened: never again for this user (best effort on storage; always for this load). */
+/** Got it: hidden for this open; the third one retires the tip. */
 export function dismissHoldTip(
   userId: string,
   storage: TipStorage | null = defaultStorage(),
 ): void {
-  dismissedThisLoad.add(userId);
-  if (storage === null) return;
-  try {
-    storage.setItem(holdTipKey(userId), '1');
-  } catch {
-    // Storage refused: the in-memory flag keeps it hidden for this load.
-  }
+  addTipDismissal(storage, holdTipKey(userId));
 }
 
 /** Test seam: forget the in-memory flags. */
 export function resetHoldTip(): void {
-  dismissedThisLoad.clear();
   shownWithoutStorage.clear();
 }

@@ -50,7 +50,6 @@ describe('catch-up reactions', () => {
     expect(reactionKindOf('plan-item')).toBe('plan-comment');
     expect(reactionKindOf('idea')).toBe('plan-comment');
     expect(reactionKindOf('chat-main')).toBe('chat');
-    expect(reactionKindOf('chat-thread')).toBe('chat');
   });
 
   it('no reactions: the smiley alone in the corner, out of the flow (no chip row)', async () => {

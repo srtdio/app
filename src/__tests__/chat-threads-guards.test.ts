@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('agora-chat', () => ({ default: {} }));
 
-// Work-chat guards (8 Nov 2026): L1 everyone on the left with no bubbles, and
-// L3 no quote-reply in the main chat. Source checks, so a regression shows at
+// Work-chat guards (8 Nov 2026): L1 everyone on the left with no bubbles; chat
+// replies are WhatsApp quotes in the main chat (7 Dec 2026). Source checks, so a regression shows at
 // the line that brings it back.
 const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -44,26 +44,27 @@ describe('L1: no bubble classes in chat rows', () => {
   });
 });
 
-describe('L3: no quote strip in the main composer', () => {
+describe('Chat replies, WhatsApp way (7 Dec 2026): the quote strip in the main composer', () => {
   /** The main chat's <Composer ...> element: from its key to the first self-close. */
   function mainComposer(): string {
     const at = THREAD.indexOf('key={channelKey}');
     expect(at).toBeGreaterThan(-1);
-    return THREAD.slice(
-      at,
-      THREAD.indexOf('/>', THREAD.indexOf('composerShared(view === null)', at)),
-    );
+    return THREAD.slice(at, THREAD.indexOf('/>', THREAD.indexOf('composerShared()', at)));
   }
 
-  it('the main composer never takes a reply or its media', () => {
-    const composer = mainComposer();
-    expect(composer).not.toContain('reply: replyDraft');
-    expect(composer).not.toContain('replyMedia');
-    expect(composer).not.toContain('about: aboutPost');
+  it('the main composer takes the reply quote', () => {
+    expect(mainComposer()).toContain('{...(replyDraft !== null ? { reply: replyDraft } : {})}');
   });
 
-  it('a main-chat send is always top level', () => {
-    expect(THREAD).toContain('const rooted = null;');
+  it('a send with a quote replies to it, and clears the strip', () => {
+    expect(THREAD).toContain('const rooted = reply;');
+    expect(THREAD).toContain('if (reply !== null) setReplyDraft(null);');
+  });
+
+  it('every message shows in the chat: no replies row, no thread view', () => {
+    expect(THREAD).toContain('const shownMessages = onScreen;');
+    expect(THREAD).not.toContain('RepliesRow');
+    expect(THREAD).not.toContain('ThreadsSheet');
   });
 });
 
@@ -159,25 +160,8 @@ describe('Thread polish 2: one-page sheet; Thread polish 1: replier order', () =
     );
   });
 
-  it('replies row photos: the latest replier is last (chat and comments)', async () => {
-    const { repliesInfoByRoot } = await import('@/lib/chat/thread-signals');
+  it('replies row photos: the latest replier is last (comments)', async () => {
     const { latestRepliers } = await import('@/components/comments/Comments');
-    const reply = (id: string, sender: string, time: number) =>
-      ({
-        id,
-        senderUserId: sender,
-        threadRootId: 'root',
-        time,
-        body: '',
-        mine: false,
-        state: 'sent',
-      }) as unknown as Parameters<typeof repliesInfoByRoot>[0][number];
-    const info = repliesInfoByRoot([
-      reply('r1', 'ana', 1),
-      reply('r2', 'bo', 2),
-      reply('r3', 'cy', 3),
-    ]).get('root');
-    expect(info?.repliers).toEqual(['ana', 'bo', 'cy']);
     expect(latestRepliers([{ author_user_id: 'ana' }, { author_user_id: 'bo' }])).toEqual([
       'ana',
       'bo',

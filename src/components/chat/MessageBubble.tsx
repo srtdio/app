@@ -165,8 +165,8 @@ function rowSwipeProps(swipe: BubbleSwipe | undefined): {
 export const SWIPE_ROW_TOUCH = 'touch-pan-y touch-pinch-zoom';
 
 /**
- * The swipe-to-reply icon: sits behind the bubble's resting left edge and is
- * revealed as the bubble slides right. 32px circle, panel-3 idle, accent when
+ * The swipe-to-reply icon: sits on the row's left edge (16 in) and is
+ * revealed as the whole row slides right. 32px circle, panel-3 idle, accent when
  * armed (data-armed). Scale and opacity (0 to 1 over 0 to 64px) are painted
  * per frame by MessageRow; at rest the classes hold it at scale 0, opacity 0.
  * The release spring is set inline with the bubble's. No other motion.
@@ -179,7 +179,7 @@ export function SwipeReplyIcon(props: {
       ref={props.iconRef}
       aria-hidden="true"
       data-swipe-icon=""
-      className="pointer-events-none absolute inset-y-0 left-0 my-auto flex h-8 w-8 scale-0 items-center justify-center rounded-full bg-panel-3 text-fg-2 opacity-0 data-[armed]:bg-accent data-[armed]:text-accent-fg"
+      className="pointer-events-none absolute inset-y-0 left-4 my-auto flex h-8 w-8 scale-0 items-center justify-center rounded-full bg-panel-3 text-fg-2 opacity-0 data-[armed]:bg-accent data-[armed]:text-accent-fg"
     >
       <IconReply size={ICON_SIZE.nav} />
     </span>
@@ -201,16 +201,39 @@ export function SwipeDeleteIcon(props: {
       ref={props.iconRef}
       aria-hidden="true"
       data-swipe-delete-icon=""
-      className="pointer-events-none absolute inset-y-0 right-0 my-auto flex h-8 w-8 scale-0 items-center justify-center rounded-full bg-panel-3 text-bad opacity-0 data-[armed]:bg-accent data-[armed]:text-accent-fg"
+      className="pointer-events-none absolute inset-y-0 right-4 my-auto flex h-8 w-8 scale-0 items-center justify-center rounded-full bg-panel-3 text-bad opacity-0 data-[armed]:bg-accent data-[armed]:text-accent-fg"
     >
       <IconTrash size={ICON_SIZE.nav} />
     </span>
   );
 }
 
+/** The parts of a row that slide with a swipe (7 Dec 2026): everything but tints and icons. */
+const SWIPE_SLIDE_SELECTOR =
+  ':scope > :not([data-swipe-icon]):not([data-swipe-delete-icon]):not([data-selected-tint]):not([data-mention-me-tint])';
+
 /**
- * The row's swipe: the bubble slides by the frame (its side picks the way),
- * the icon on the revealed side follows the progress and the other one rests.
+ * The lines that belong to a row and sit right under it (Seen, Read by): they
+ * slide with it, so the whole message moves together. Pure (a DOM read only).
+ */
+function swipeFollowers(row: Element): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  let next = row.nextElementSibling;
+  while (
+    next instanceof HTMLElement &&
+    (next.hasAttribute('data-seen-line') || next.hasAttribute('data-read-by-line'))
+  ) {
+    out.push(next);
+    next = next.nextElementSibling;
+  }
+  return out;
+}
+
+/**
+ * The row's swipe (7 Dec 2026, WhatsApp): the whole message slides by the
+ * frame, photo, name, time, text and its Seen / Read by line together (its
+ * side picks the way); the icon on the revealed side (pinned to the row's
+ * edge, in the gap that opens) follows the progress and the other one rests.
  * `iconShown` false (a way that cannot trigger: the rubber band) keeps both
  * icons at rest. Style writes only, no layout reads.
  */
@@ -224,7 +247,14 @@ export function paintRowSwipe(
   const left = frame.side === 'left';
   const active = left ? deleteIcon : replyIcon;
   const idle = left ? replyIcon : deleteIcon;
-  paintSwipe(bubble, iconShown ? active : null, frame, frame.side);
+  const row = bubble?.closest('li') ?? null;
+  const parts =
+    row !== null
+      ? [...row.querySelectorAll<HTMLElement>(SWIPE_SLIDE_SELECTOR), ...swipeFollowers(row)]
+      : [];
+  if (parts.length === 0) paintSwipe(bubble, null, frame, frame.side);
+  for (const part of parts) paintSwipe(part, null, frame, frame.side);
+  paintSwipe(null, iconShown ? active : null, frame, frame.side);
   if (!iconShown) paintSwipe(null, active, SWIPE_REST);
   paintSwipe(null, idle, SWIPE_REST);
 }
@@ -1824,8 +1854,9 @@ export function MessageBubble(props: {
         rowClass,
         checked && 'isolate',
         mentionedMe && !checked && 'relative isolate',
-        // The whole row is the swipe's grab area (own rows as freely as others').
-        swipe?.handlers !== undefined && SWIPE_ROW_TOUCH,
+        // The whole row is the swipe's grab area (own rows as freely as others');
+        // its icons sit on the row's own edges, in the gap the slide opens.
+        swipe?.handlers !== undefined && cn('relative', SWIPE_ROW_TOUCH),
       )}
       // Selection mode: the whole row is the target, owned by the selection
       // gesture (createSelectionGesture, attached to this row): a tap anywhere
@@ -1858,8 +1889,6 @@ export function MessageBubble(props: {
       ) : null}
       <div className={cn('relative', column)}>
         {senderLine}
-        {swipe !== undefined ? <SwipeReplyIcon iconRef={swipe.iconRef} /> : null}
-        {swipe !== undefined ? <SwipeDeleteIcon iconRef={swipe.deleteIconRef} /> : null}
         {withRailBox(
           <div
             ref={bubbleRef}
@@ -1920,7 +1949,7 @@ export function MessageBubble(props: {
                   <PostRefChip
                     post={chip.post}
                     onTap={chip.onTap}
-                    className={album ? 'mx-2' : '-mb-2 -mt-2'}
+                    className={album ? 'mx-2' : '-mb-2'}
                   />
                 ) : (chip === undefined || parentDeleted) && reply !== null ? (
                   <ReplyQuoteBox
@@ -2167,6 +2196,9 @@ export function MessageBubble(props: {
           <IconTrash size={ICON_SIZE.nav} />
         </IconButton>
       ) : null}
+      {/* Last in the row (absolute, so order is free): the photo stays the first child. */}
+      {swipe !== undefined ? <SwipeReplyIcon iconRef={swipe.iconRef} /> : null}
+      {swipe !== undefined ? <SwipeDeleteIcon iconRef={swipe.deleteIconRef} /> : null}
     </li>
   );
 }

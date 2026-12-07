@@ -10,7 +10,7 @@ describe('X7 H6: hold tip view', () => {
   it('the line and a 44px Got it, design tokens only', () => {
     const onDismiss = vi.fn();
     const out = renderToStaticMarkup(holdTipView(onDismiss));
-    expect(out).toContain('Tap a message to reply in thread.');
+    expect(out).toContain('Tap or swipe a message to reply.');
     expect(out).toContain('Got it');
     expect(out).toContain('h-11');
     expect(out).toContain('min-w-11');
@@ -29,7 +29,7 @@ describe('X7 H6: hold tip view', () => {
       'utf8',
     );
     expect(thread).toMatch(
-      /view === null &&\s*selectionBar === null &&\s*!searching &&\s*\(props\.currentUserId \?\? ''\) !== '' \? \(\s*<ThreadHoldTip/,
+      /selectionBar === null &&\s*!searching &&\s*\(props\.currentUserId \?\? ''\) !== '' \? \(\s*<ThreadHoldTip/,
     );
   });
 });
