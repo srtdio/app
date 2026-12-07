@@ -155,6 +155,8 @@ interface RawTarget {
   scroller: number | null;
   liftedOver: number[];
   clip: Box;
+  /** Inside a rotated layer (a Catch up card mid-swipe): its box is the turned bounds, not a tap area. */
+  passive: boolean;
 }
 
 interface RawPart {
@@ -386,7 +388,18 @@ async function readPage(page: Page): Promise<RawPage> {
       return onTop(el, el.getBoundingClientRect());
     });
     const absolutes = tapEls.map(absoluteOf);
+    // A card mid-swipe turns (rotate): every key inside reports its turned
+    // bounding box, so boxes of neighbouring rows overlap that never do at rest.
+    const turned = (el: Element): boolean => {
+      for (let at: Element | null = el; at !== null; at = at.parentElement) {
+        const m = /^matrix\(([^)]+)\)$/.exec(getComputedStyle(at).transform);
+        const b = m === null ? 0 : Number(m[1]?.split(',')[1] ?? 0);
+        if (Math.abs(b) > 0.001) return true;
+      }
+      return false;
+    };
     const targets: RawTarget[] = tapEls.map((el, i) => ({
+      passive: turned(el),
       label: nameOf(el),
       box: toBox(el.getBoundingClientRect()),
       related: tapEls.flatMap((other, j) =>
@@ -3841,6 +3854,7 @@ export async function assertActivityPreviews(
     const url = page.url();
     const toggle = page
       .locator('[data-activity-list] [data-list-card]', { hasText: marks.long })
+      .first()
       .locator('[data-activity-preview-toggle]');
     await toggle.click();
     await expect(toggle)
@@ -3874,8 +3888,9 @@ export async function assertActivityPreviews(
 }
 
 /**
- * Part 6 D: one unread count. The Unread chip, Catch up and the Activity tab
- * badge (phone tab bar / laptop Sidebar) show the same server count.
+ * Part 6 D: one unread count. The Unread chip and the Activity tab badge
+ * (phone tab bar / laptop Sidebar) show the same server count. Activity has
+ * no Catch up count since Catch up moved into each tab (13 Nov 2026).
  */
 export async function assertActivityCounts(page: Page, screenName: string): Promise<void> {
   const got = await page.evaluate(() => {
@@ -3892,26 +3907,15 @@ export async function assertActivityCounts(page: Page, screenName: string): Prom
     const side = shownBadge('[data-sidebar-activity] [data-count-badge]');
     return {
       chip: num(chip?.textContent),
-      catchUp: num(
-        document
-          .querySelector('[data-shell="lead"] [data-topbar-catch-up]')
-          ?.getAttribute('data-count'),
-      ),
       badge: num((badge ?? side)?.textContent),
       side: side === undefined ? null : num(side.textContent),
     };
   });
   const out: string[] = [];
-  if (got.chip === null || got.catchUp === null || got.badge === null) {
-    out.push(`a count is missing (chip ${got.chip}, Catch up ${got.catchUp}, badge ${got.badge})`);
-  } else if (
-    got.chip !== got.catchUp ||
-    got.catchUp !== got.badge ||
-    (got.side !== null && got.side !== got.badge)
-  ) {
-    out.push(
-      `the counts differ: Unread chip ${got.chip}, Catch up ${got.catchUp}, tab badge ${got.badge}`,
-    );
+  if (got.chip === null || got.badge === null) {
+    out.push(`a count is missing (chip ${got.chip}, badge ${got.badge})`);
+  } else if (got.chip !== got.badge || (got.side !== null && got.side !== got.badge)) {
+    out.push(`the counts differ: Unread chip ${got.chip}, tab badge ${got.badge}`);
   }
   settleFindings(
     screenName,
