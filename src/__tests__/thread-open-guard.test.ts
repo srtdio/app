@@ -7,12 +7,10 @@ import {
   threadFillCount,
 } from '@/components/chat/ThreadView';
 
-// CLAUDE.md "Thread view", bottom anchor (12 Nov 2026): the thread view's
-// content sits on the reply box, a thread opens with the keyboard down on
+// CLAUDE.md "Thread view": a comment thread opens with the keyboard down on
 // touch (only an explicit Reply focuses the box), a laptop keeps the cursor in
-// the box, and placeholders hold the bottom edge. This guard fails when a
-// non-Reply open path passes focus true on touch, or when the thread view's
-// scroller loses its bottom anchor.
+// the box, and placeholders hold the edge. Chat has no threads (7 Dec 2026,
+// WhatsApp replies): Reply quotes, a tap opens the sheet.
 
 const read = (path: string): string =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -53,75 +51,32 @@ function callArgs(src: string, name: string): string[][] {
   }
 }
 
-describe('chat thread: focus on open', () => {
-  const calls = [...callArgs(chat, 'openThread'), ...callArgs(chat, 'openThreadRef.current')];
-
-  it('every open path is found', () => {
-    // Chip, Reply, tap, replies row, jump, Talk about, Threads sheet.
-    expect(calls.length).toBeGreaterThanOrEqual(7);
+describe('chat replies, WhatsApp way (7 Dec 2026): no chat thread to open', () => {
+  it('chat never opens a thread view', () => {
+    expect(callArgs(chat, 'openThread')).toEqual([]);
+    expect(chat).not.toContain('ThreadViewFrame');
+    expect(chat).not.toContain('openAtTop');
   });
 
-  it('only the explicit Reply passes focus true; every other path is false or laptop only', () => {
-    const focus = calls.map((args) => args[1]);
-    const allowed = new Set<string | undefined>([undefined, 'false', 'finePointer', 'true']);
-    expect(focus.filter((f) => !allowed.has(f))).toEqual([]);
-    expect(focus.filter((f) => f === 'true')).toHaveLength(1);
-    expect(chat).toMatch(
-      /const handleReply = \(message: ThreadMessage\): void => \{\s*openThreadRef\.current\(threadRootOf\(message\), true, true\);\s*\};/,
-    );
-  });
-
-  it('a plain tap is its own path: never the Reply path', () => {
-    expect(chat).toMatch(
-      /const handleTapOpen = \(message: ThreadMessage\): void => \{\s*openThreadRef\.current\(threadRootOf\(message\), finePointer, true\);\s*\};/,
+  it('Reply (sheet tile, swipe right) quotes the message above the box', () => {
+    expect(chat).toContain(
+      'const handleReply = (message: ThreadMessage): void => startReply(message);',
     );
     expect(chat).toContain('onReply={handleReply}');
-    expect(chat).toContain('onOpenThread={handleTapOpen}');
-    expect(chat).toContain(': () => latest.current.onTapOpenThread(latest.current.message)');
-    expect(chat).toContain(
-      'const onTapOpenThread = useStableCallback(props.onOpenThread ?? props.onReply);',
-    );
-    // Swipe right and the sheet's Reply tile stay on the Reply path.
     expect(chat).toContain('onReply: () => latest.current.onSwipeReply(latest.current.message),');
     expect(chat).toContain('if (menu) props.onReply(menu.message);');
+    expect(chat).toContain('{...(replyDraft !== null ? { reply: replyDraft } : {})}');
+    // The send replies to the quoted message.
+    expect(chat).toContain('const rooted = reply;');
   });
 
-  it('the replies row, Talk about and the Threads sheet focus on a laptop only', () => {
-    expect(chat).toContain('onOpen: () => openThread(message.id, finePointer, true),');
-    expect(chat).toContain('openThread(aboutDraft.cardMessageId, finePointer);');
-    expect(chat).toContain('openThread(rootId, finePointer, true);');
-    expect(chat).toContain('openThread(threadRootOf(jumpTarget));');
-  });
-
-  it('the thread composer: laptop focus on mount, Reply focus only when asked', () => {
-    expect(chat).toMatch(/focusOnMount=\{finePointer\}\s*focusForReply=\{viewFocus\}/);
-    expect(chat).toContain('setViewFocus(focus);');
-  });
-});
-
-describe('chat thread: opens at the first message (13 Nov 2026, Slack)', () => {
-  it('only the thread view passes openAtTop', () => {
-    expect(chat.match(/^\s*openAtTop$/gm)).toHaveLength(1);
-    expect(chat).toMatch(/loadOlderRow\s+openAtTop\s+\/>/);
-    expect(chat).not.toContain('anchorBottom');
-  });
-
-  it('with it the list is top aligned and never sticks to the end on open', () => {
-    expect(chat).toContain('            props.openAtTop === true,');
-    // 13 Nov 2026: 4 more on the list's 8, 12 under the top bar.
-    expect(chat).toContain("className={topAligned ? 'h-1 shrink-0' : 'mt-auto'}");
-    expect(chat).toContain("{...(props.openAtTop === true ? { 'data-thread-open-top': '' } : {})}");
+  it('a plain tap opens the long-press sheet', () => {
     expect(chat).toContain(
-      'const stickRef = useRef(props.openAtTop === true ? false : openingIntent());',
+      'onTapOpen={selecting || props.message.deleted === true ? undefined : () => open(bubbleRect())}',
     );
   });
 
-  it('the down arrow shows only while rows are below the fold', () => {
-    expect(chat).toContain('? list !== null && bottomDistance(list) > 1');
-    expect(chat).toContain('props.openAtTop === true ? bottomDistance(el) > 1 : !stickRef.current');
-  });
-
-  it('the shared scroller class is unchanged (the main chat renders the same)', () => {
+  it('the shared scroller class is unchanged', () => {
     expect(chat).toContain("'flex flex-1 flex-col overflow-y-auto overflow-x-hidden py-2',");
   });
 });
@@ -180,9 +135,5 @@ describe('placeholders hold the bottom edge', () => {
     expect(threadFillCount(4)).toBe(4);
     expect(threadFillCount(40)).toBe(6);
     expect(threadFillCount(-2)).toBe(0);
-  });
-
-  it('the chat thread passes the replies still to land', () => {
-    expect(chat).toContain('viewCount - viewParts.replies.length');
   });
 });

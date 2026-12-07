@@ -35,12 +35,13 @@ const comment = entry({ id: 'e-comment', event_type: 'comment', payload: { comme
 
 describe('catch up writes', () => {
   it('chat points', () => {
-    expect(chatPointOf(thread)).toEqual({ channelId: 'c1', rootId: 'm1', messageId: 'm2' });
-    expect(chatPointOf(main)).toEqual({ channelId: 'c1', rootId: null, messageId: 'm3' });
+    // 7 Dec 2026 (WhatsApp replies): an old thread entry points at its chat.
+    expect(chatPointOf(thread)).toEqual({ channelId: 'c1', messageId: 'm2' });
+    expect(chatPointOf(main)).toEqual({ channelId: 'c1', messageId: 'm3' });
     expect(chatPointOf(comment)).toBeNull();
   });
 
-  it('Mark as read on a thread card: the entry, and the thread read to its newest reply', async () => {
+  it('Mark as read on an old thread entry: the entry, and the chat read to the newest message', async () => {
     const { client, rpc } = fakeClient();
     const res = await markCatchUpRead(client, {
       workspaceId: 'w1',
@@ -54,9 +55,8 @@ describe('catch up writes', () => {
       p_ids: ['e-thread'],
       p_trace_id: 't1',
     });
-    expect(rpc).toHaveBeenCalledWith('chat_thread_read_set', {
+    expect(rpc).toHaveBeenCalledWith('chat_read_cursor_set', {
       p_channel_id: 'c1',
-      p_root_id: 'm1',
       p_message_id: 'm9',
       p_trace_id: 't1',
     });
@@ -82,7 +82,7 @@ describe('catch up writes', () => {
     const t = fakeClient();
     await undoCatchUpRead(t.client, { workspaceId: 'w1', item: cardOf(thread), traceId: 't4' });
     expect(t.rpc.mock.calls.map((c) => c[0]).sort()).toEqual([
-      'chat_thread_mark_unread',
+      'chat_mark_unread',
       'inbox_mark_unread_ids',
     ]);
     const m = fakeClient();

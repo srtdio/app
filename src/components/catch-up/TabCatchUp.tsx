@@ -49,7 +49,6 @@ import { createSwipeReplyController, type SwipeReplyController } from '@/lib/cha
 import { mentionHandle } from '@/lib/chat/mentions';
 import { useViewerSide } from '@/lib/chat/viewer-role';
 import type { ConversationSummary } from '@/lib/chat/chat-store';
-import type { ThreadForMeAll } from '@/lib/chat/thread-signals';
 import { cn } from '@/lib/cn';
 import { INBOX_CHANGED_EVENT } from '@/lib/events';
 import { logger } from '@/lib/logger';
@@ -62,7 +61,6 @@ import { useIsLaptop, usePrefersReducedMotion } from '@/lib/use-is-laptop';
 import { useWorkspace } from '@/lib/workspace-context';
 import { buildCatchUpQueue, type CatchUpItem } from '@/lib/catch-up/queue';
 import { takeCatchUpSeed } from '@/lib/catch-up/route';
-import { patchThreadUnread } from '@/lib/catch-up/threads';
 import { onCatchUpItem } from '@/lib/catch-up/use-catch-up';
 import { markCatchUpRead } from '@/lib/catch-up/writes';
 import {
@@ -102,7 +100,6 @@ export function tabCatchUpLabel(tab: TabCatchUpKind, count: number): string {
 
 /** The chat data Chat catch up adds (ChannelList holds it; other tabs pass nothing). */
 export interface TabCatchUpChat {
-  threads: readonly ThreadForMeAll[] | null;
   /** The chat store's conversations once it is ready; null before. */
   conversations: Readonly<Record<string, ConversationSummary>> | null;
   /** Zero a chat's unread in the store (a card or a row marked it read). */
@@ -506,25 +503,21 @@ export function useTabCatchUp(input: {
   const held = useHeldUnread(userId, workspaceId);
   const inbox = useInboxCards(userId, workspaceId);
   const chat = input.chat;
-  const threads = chat?.threads ?? null;
   const conversations = chat?.conversations ?? null;
   const hasChat = chat !== undefined;
   const cards = useMemo(() => {
     if (workspaceId === null) return [];
-    const plain = inbox.filter((card) => card.kind !== 'chat-main' && card.kind !== 'chat-thread');
+    const plain = inbox.filter((card) => card.kind !== 'chat-main');
     if (!hasChat) return plain;
-    return [...plain, ...chatCards({ inbox, threads, conversations, workspaceId, selfId: userId })];
-  }, [inbox, threads, conversations, workspaceId, userId, hasChat]);
+    return [...plain, ...chatCards({ inbox, conversations, workspaceId, selfId: userId })];
+  }, [inbox, conversations, workspaceId, userId, hasChat]);
   const counts = useMemo(() => tabCounts(cards), [cards]);
 
-  // A chat card read in the stack: its chat (or thread) reads as read at once.
+  // A chat card read in the stack: its chat reads as read at once.
   const markConversationRead = chat?.markConversationRead;
   useEffect(() => {
     if (!hasChat) return undefined;
     return onCatchUpItem((item, read) => {
-      if (item.kind === 'chat-thread' && item.threadRootId !== null) {
-        patchThreadUnread(item.workspaceId, item.entityId, item.threadRootId, !read);
-      }
       if (read && item.kind === 'chat-main') markConversationRead?.(item.entityId);
     });
   }, [hasChat, markConversationRead]);
@@ -560,14 +553,11 @@ export function useTabCatchUp(input: {
         markHeldRead(entries);
         return;
       }
-      // Chat: each card's read point too (the main chat's cursor, the thread's read).
+      // Chat: each card's read point too (the chat's cursor).
       dropHeldEntries(entries.map((e) => e.id));
       const traceId = generateTraceId();
       for (const item of row) {
         if (item.kind === 'chat-main') markConversationRead?.(item.entityId);
-        if (item.kind === 'chat-thread' && item.threadRootId !== null) {
-          patchThreadUnread(item.workspaceId, item.entityId, item.threadRootId, false);
-        }
       }
       void Promise.all(
         row.map((item) => markCatchUpRead(supabase, { workspaceId, item, traceId })),

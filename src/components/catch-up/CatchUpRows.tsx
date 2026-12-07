@@ -47,6 +47,7 @@ import {
 import { Thumbnail } from '@/components/media/Thumbnail';
 import { CheckpointCircle, CHECKPOINT_HIT_CLASS } from '@/components/comments/CheckpointCircle';
 import { DateLine, MENTION_ME_PEER, MENTION_ME_ROW } from '@/components/chat/MessageBubble';
+import { ReplyQuoteBox } from '@/components/chat/ReplyQuote';
 import { MessageAttachments, useAttachmentUrl } from '@/components/chat/MessageAttachments';
 import { classifyAttachment, type MessageAttachment } from '@/lib/chat/attachments';
 import { appPresignCache } from '@/lib/shared-presign';
@@ -423,19 +424,23 @@ export function MessageRow(props: {
   family?: 'chat' | 'comment' | undefined;
   /** Long-press / right-click: the one message action layer, anchored on the row. */
   onHold?: ((from: HTMLElement) => void) | undefined;
+  /** A plain tap opens that same layer too (chat cards, 7 Dec 2026: Reply quotes). */
+  tapHolds?: boolean | undefined;
   /** False: no corner smiley on a phone (its reactions part hides it there too). */
   phoneKey?: boolean | undefined;
   /** Tap a photo: the card's lightbox over the row's photos at that index. */
   onOpenPicture?: ((pictures: string[], index: number) => void) | undefined;
 }): ReactElement {
   const { row } = props;
+  const layout = useChatLayout();
   const rowRef = useRef<HTMLDivElement>(null);
   const hold = (): void => {
     if (rowRef.current !== null) props.onHold?.(rowRef.current);
   };
   const press = useLongPress(hold, { ignoreMouse: true });
   const link = firstLinkOf(row.text);
-  const onOpenThread = props.onOpenThread;
+  const onOpenThread =
+    props.onOpenThread ?? (props.tapHolds === true && props.onHold !== undefined ? hold : null);
   const text = (
     <LongText
       text={row.text}
@@ -485,6 +490,11 @@ export function MessageRow(props: {
           <Text role="body" as="p" style={WRAP_ANYWHERE} className="text-fg-3">
             {row.earlierCaption}
           </Text>
+        </div>
+      ) : null}
+      {row.quote !== undefined ? (
+        <div data-catch-up-quote="">
+          <ReplyQuoteBox author={row.quote.author} preview={row.quote.text} inBubble={layout} />
         </div>
       ) : null}
       {row.threadRoot !== undefined ? (

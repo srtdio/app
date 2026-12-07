@@ -84,9 +84,10 @@ describe('catch up queue: one card per item', () => {
       entity_id: 'ch',
       payload: { message_id: 'y', thread_root_id: 'root' },
     });
+    // 7 Dec 2026 (WhatsApp replies): an old thread entry is its chat's card.
     expect(itemOf(main)?.key).toBe('chat:ch');
-    expect(itemOf(thread)?.key).toBe('thread:ch:root');
-    expect(itemOf(thread)?.kind).toBe('chat-thread');
+    expect(itemOf(thread)?.key).toBe('chat:ch');
+    expect(itemOf(thread)?.kind).toBe('chat-main');
   });
 
   it('plan items and bank ideas', () => {

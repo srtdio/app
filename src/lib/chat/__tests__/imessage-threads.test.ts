@@ -25,7 +25,6 @@ import {
   parentIndexOf,
   rowReady,
 } from '@/lib/chat/post-refs';
-import { threadViewRows } from '@/lib/chat/use-thread-view';
 
 const ME = '11111111-1111-4111-8111-111111111111';
 
@@ -238,36 +237,5 @@ describe('page gate: thread readiness', () => {
     expect(ready(chip, { count: false, loaded: ['root'] })).toBe(true);
     // A plain root: nothing to wait for.
     expect(ready(member({ rootPostIds: [] }), { count: false })).toBe(true);
-  });
-});
-
-describe('thread view rows', () => {
-  it('its root, then replies oldest first; the chat’s loaded copies win and add live ones', () => {
-    const root = rowToThreadMessage(row({ id: 'root', shared_post_ids: ['p1'] }), ME);
-    const old = rowToThreadMessage(
-      row({
-        id: 'a',
-        reply_to_message_id: 'root',
-        thread_root_message_id: 'root',
-        created_at: '2026-10-01T10:01:00Z',
-      }),
-      ME,
-    );
-    const loadedCopy = { ...old, reactions: [{ emoji: '👍', count: 1, mine: true }] };
-    const live = rowToThreadMessage(
-      row({
-        id: 'b',
-        reply_to_message_id: 'a',
-        thread_root_message_id: 'root',
-        created_at: '2026-10-01T10:02:00Z',
-      }),
-      ME,
-    );
-    const other = rowToThreadMessage(row({ id: 'o', thread_root_message_id: 'else' }), ME);
-    const view = { rootId: 'root', root, fetched: [old], hasMore: false };
-    const { root: shownRoot, replies } = threadViewRows(view, [loadedCopy, live, other]);
-    expect(shownRoot).toBe(root);
-    expect(replies.map((m) => m.id)).toEqual(['a', 'b']);
-    expect(replies[0]?.reactions).toHaveLength(1);
   });
 });

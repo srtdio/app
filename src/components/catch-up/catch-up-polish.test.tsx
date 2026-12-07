@@ -40,7 +40,6 @@ describe('kind sticker', () => {
     expect(stickerOf('brief')).toEqual({ label: 'Brief', Icon: IconBriefs });
     expect(stickerOf('idea')).toEqual({ label: 'Idea', Icon: IconBank });
     expect(stickerOf('chat-main')).toEqual({ label: 'Chat', Icon: IconChat });
-    expect(stickerOf('chat-thread')).toEqual({ label: 'Chat', Icon: IconChat });
   });
 });
 
@@ -49,8 +48,8 @@ describe('comment words', () => {
     expect(replyHint(item('post'), false)).toBe('Comment');
     expect(replyHint(item('brief'), true, 'Priya Shah')).toBe('Reply to Priya');
     expect(replyHint(item('plan-item'), false)).toBe('Comment');
-    expect(replyHint(item('chat-thread'), false)).toBe('Reply in thread');
-    expect(replyHint(item('chat-main'), true, 'Priya Shah')).toBe('Reply in thread');
+    // Chat cards (7 Dec 2026, no threads): the chat's own box.
+    expect(replyHint(item('chat-main'), false)).toMatch(/^Message /);
   });
 
   it('the grey line by family', () => {

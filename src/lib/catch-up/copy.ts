@@ -14,16 +14,16 @@ import { CHAT_LABEL } from '@/lib/inbox/alerts';
 import { THREAD_TITLE } from '@/lib/chat/thread-rail';
 
 /**
- * What a card is: a chat mention in a thread, a chat mention in the main chat,
- * a thread's first reply on a card, a post or brief comment (it takes a
- * reply), or any other entry (no reply box).
+ * What a card is: a chat mention (7 Dec 2026: an old thread reply's too, chat
+ * replies are WhatsApp quotes), a thread's first reply on a card, a post or
+ * brief comment (it takes a reply), or any other entry (no reply box).
  */
-export type CatchUpCardKind = 'chat-thread' | 'chat-main' | 'thread-started' | 'comment' | 'entity';
+export type CatchUpCardKind = 'chat-main' | 'thread-started' | 'comment' | 'entity';
 
 /** The card kind of an entry. Pure. */
 export function catchUpCardKind(item: ActivityItem): CatchUpCardKind {
   if (isThreadStarted(item)) return 'thread-started';
-  if (isChatMention(item)) return item.threadRootId != null ? 'chat-thread' : 'chat-main';
+  if (isChatMention(item)) return 'chat-main';
   if (
     (item.eventType === 'comment' || item.eventType === 'mention') &&
     item.commentId !== null &&
@@ -36,7 +36,7 @@ export function catchUpCardKind(item: ActivityItem): CatchUpCardKind {
 
 /** Whether a card is a chat card (chat messages in its body). Pure. */
 export function isChatCard(kind: CatchUpCardKind): boolean {
-  return kind === 'chat-thread' || kind === 'chat-main' || kind === 'thread-started';
+  return kind === 'chat-main' || kind === 'thread-started';
 }
 
 /** The chat's name on a card: the group's, else (a DM) the person's, else "Chat". Pure. */
@@ -48,8 +48,6 @@ export function catchUpChatName(item: Pick<ActivityItem, 'chatName' | 'actorName
 export function catchUpKicker(item: ActivityItem): string {
   const chat = catchUpChatName(item);
   switch (catchUpCardKind(item)) {
-    case 'chat-thread':
-      return `Thread in ${chat}`;
     case 'chat-main':
       return chat;
     case 'thread-started':
@@ -67,8 +65,6 @@ export function catchUpKicker(item: ActivityItem): string {
  */
 export function catchUpTitle(item: ActivityItem, threadName: string | null = null): string {
   switch (catchUpCardKind(item)) {
-    case 'chat-thread':
-      return threadName ?? THREAD_TITLE;
     case 'chat-main':
       return catchUpChatName(item);
     case 'thread-started':
@@ -84,7 +80,6 @@ export function catchUpTitle(item: ActivityItem, threadName: string | null = nul
 /** The reply box's hint, or null for a card with no box. Pure. */
 export function catchUpReplyHint(item: ActivityItem): string | null {
   switch (catchUpCardKind(item)) {
-    case 'chat-thread':
     case 'thread-started':
       return 'Reply in thread';
     case 'chat-main':

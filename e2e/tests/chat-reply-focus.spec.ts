@@ -2,22 +2,18 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { installHarnessNetwork } from '../fixtures/harness-routes';
 import { MAYA_NAME, PEER_NAME } from '../fixtures/chat-data';
 
-// L3 (8 Nov 2026): every reply is a thread. Reply (long-press menu, swipe
-// right, laptop chevron, right-click) opens that message's thread with its
-// composer focused (hint "Reply"), so typing lands there with no extra tap;
-// inside a thread, Reply just focuses the thread composer.
-// 12 Nov 2026: on touch every other way in (a tap, the "N replies" row, Talk
-// about) opens the thread with the keyboard down: the reply box is not
-// focused until it is tapped. Decision 32 holds: opening a chat on touch
-// focuses nothing.
+// 7 Dec 2026 (WhatsApp replies): Reply (long-press menu, swipe right, laptop
+// chevron, right-click) puts the message's quote above the chat's own box and
+// focuses it (hint "Reply"), so typing lands there with no extra tap; the
+// draft stays. Talk about quotes the card the same way, keyboard down on
+// touch. Decision 32 holds: opening a chat on touch focuses nothing.
 // Linux WebKit approximates iOS WebKit (it never shows a keyboard); it is not iOS.
 
 const PEER_LINE = 'Can we tighten the hook on slide one?';
 
 const composer = (page: Page): Locator => page.locator('form textarea').first();
-/** The open thread's composer (L3: Reply opens the thread). */
-const threadComposer = (page: Page): Locator =>
-  page.locator('[data-thread-view] form textarea').first();
+/** The quote strip above the box (its Clear is "Cancel reply"). */
+const quoteStrip = (page: Page): Locator => page.getByRole('button', { name: 'Cancel reply' });
 const bubble = (page: Page): Locator =>
   page.locator('[data-bubble]', { hasText: PEER_LINE }).last();
 
@@ -104,13 +100,14 @@ async function fromBottom(page: Page): Promise<number> {
   });
 }
 
-/** The thread composer owns focus (L3), with the caret at the end of its text. */
+/** The quote strip shows and the chat's box owns focus, with the caret at the end of its text. */
 async function expectFocusedAtEnd(page: Page): Promise<void> {
-  await expect(page.locator('[data-thread-view]')).toBeVisible();
+  await expect(quoteStrip(page)).toBeVisible();
+  await expect(page.locator('[data-thread-view]')).toHaveCount(0);
   await expect
-    .poll(() => threadComposer(page).evaluate((el) => document.activeElement === el))
+    .poll(() => composer(page).evaluate((el) => document.activeElement === el))
     .toBe(true);
-  const state = await threadComposer(page).evaluate((el) => {
+  const state = await composer(page).evaluate((el) => {
     const area = el as HTMLTextAreaElement;
     return { caret: area.selectionStart, end: area.selectionEnd, length: area.value.length };
   });
@@ -118,12 +115,10 @@ async function expectFocusedAtEnd(page: Page): Promise<void> {
   expect(state.end).toBe(state.length);
 }
 
-/** Type with the keyboard only (no click): the text must land in the thread composer. */
-async function typeLands(page: Page): Promise<void> {
+/** Type with the keyboard only (no click): the text lands after the draft in the chat's box. */
+async function typeLands(page: Page, draft = ''): Promise<void> {
   await page.keyboard.type('hi');
-  await expect(threadComposer(page)).toHaveValue('hi');
-  await expect(threadComposer(page)).toHaveAttribute('placeholder', 'Reply');
-  // The main chat's composer keeps its own draft, untouched.
+  await expect(composer(page)).toHaveValue(`${draft}hi`);
 }
 
 /** Leave a draft in the composer, then move focus away from it. */
@@ -147,9 +142,41 @@ test.describe('iPhone', () => {
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(page.locator('[data-selection-bar]')).toHaveCount(0);
     void pinnedBefore;
-    await typeLands(page);
-    // The main composer's draft stays where it was.
-    await expect(composer(page)).toHaveValue('draft ');
+    // The draft stays: the typing lands after it.
+    await typeLands(page, 'draft ');
+  });
+
+  test('a plain tap on a message opens the same sheet (7 Dec 2026)', async ({ page }) => {
+    await openDm(page);
+    await settle(page);
+    await bubble(page).tap();
+    await menuReply(page);
+    await expect(quoteStrip(page)).toBeVisible();
+  });
+
+  test('a swipe on my own message quotes it too', async ({ page }) => {
+    await openDm(page);
+    const own = page.locator('li[data-msg-id]:has([data-own]) [data-bubble]').last();
+    await settle(page, own);
+    const box = await own.boundingBox();
+    if (box === null) throw new Error('no box');
+    const y = box.y + box.height / 2;
+    const x0 = Math.max(box.x + 24, 40);
+    const ev = (x: number) => ({
+      clientX: x,
+      clientY: y,
+      pointerType: 'touch',
+      isPrimary: true,
+      pointerId: 12,
+    });
+    await own.dispatchEvent('pointerdown', ev(x0));
+    for (const dx of [10, 30, 50, 70, 90, 100]) {
+      await own.dispatchEvent('pointermove', ev(x0 + dx));
+      await page.waitForTimeout(16);
+    }
+    await own.dispatchEvent('pointerup', ev(x0 + 100));
+    await expect(quoteStrip(page)).toBeVisible();
+    await expect(page.locator('form').first()).toContainText('You');
   });
 
   test('swipe right focuses the composer and typing lands there', async ({ page }) => {
@@ -206,7 +233,7 @@ test.describe('laptop', () => {
     await bubble(page).locator('[data-more]').click();
     await menuReply(page);
     await expectFocusedAtEnd(page);
-    await typeLands(page);
+    await typeLands(page, 'draft ');
   });
 
   test('right-click Reply focuses the composer', async ({ page }) => {
@@ -227,7 +254,7 @@ test.describe('laptop', () => {
     await driftClick(page, bubble(page).locator('[data-more]'), 3);
     await driftMenuReply(page, 5);
     await expectFocusedAtEnd(page);
-    await typeLands(page);
+    await typeLands(page, 'draft ');
   });
 
   test('right-click Reply with a drifting mouse focuses the composer', async ({ page }) => {
@@ -275,14 +302,13 @@ test.describe('laptop', () => {
     await page.mouse.move(box.x + box.width + 40, box.y - 40, { steps: 4 });
     await page.mouse.up();
     await expect(page.getByRole('menu')).toHaveCount(0);
-    // L3: Talk about opens the card's thread, its composer focused; the main
-    // composer keeps its draft.
+    // Talk about quotes the card above the box, focused; the draft stays.
     await expectFocusedAtEnd(page);
     await expect(composer(page)).toHaveValue('about ');
   });
 });
 
-test.describe('iPhone, cards and threads', () => {
+test.describe('iPhone, cards', () => {
   /** Hold like a finger: pointerdown, 700ms still, pointerup on the same target. */
   async function hold(page: Page, target: Locator): Promise<void> {
     const at = await centre(target);
@@ -292,35 +318,24 @@ test.describe('iPhone, cards and threads', () => {
     await target.dispatchEvent('pointerup', touch);
   }
 
-  /** The thread is open with the keyboard down: no composer holds focus. */
-  async function expectOpenUnfocused(page: Page): Promise<void> {
-    await expect(page.locator('[data-thread-view]')).toBeVisible();
-    await expect(threadComposer(page)).toBeVisible();
-    await expect(threadComposer(page)).not.toBeFocused();
+  /** The card's quote is above the box with the keyboard down: nothing focused. */
+  async function expectQuotedUnfocused(page: Page): Promise<void> {
+    await expect(quoteStrip(page)).toBeVisible();
+    await expect(page.locator('[data-thread-view]')).toHaveCount(0);
     await expect(composer(page)).not.toBeFocused();
   }
 
-  test('card hold Talk about opens the thread, keyboard down', async ({ page }) => {
+  test('card hold Talk about quotes the card, keyboard down', async ({ page }) => {
     await openMaya(page);
     await expect(composer(page)).not.toBeFocused();
     const card = page.locator('[role="button"][aria-label^="Open post"]').last();
     await settle(page, card);
     await hold(page, card);
     await expect(page.getByRole('menu')).toHaveCount(0);
-    await expectOpenUnfocused(page);
+    await expectQuotedUnfocused(page);
   });
 
-  test('the "N replies" row opens the thread, keyboard down; a tap on the box focuses it', async ({
-    page,
-  }) => {
-    await openMaya(page);
-    await page.locator('[data-thread-open="replies"]', { hasText: '4 replies' }).click();
-    await expectOpenUnfocused(page);
-    await threadComposer(page).click();
-    await expect(threadComposer(page)).toBeFocused();
-  });
-
-  test('sheet Talk about opens the thread, keyboard down', async ({ page }) => {
+  test('sheet Talk about quotes the card, keyboard down', async ({ page }) => {
     await openMaya(page);
     const card = page.locator('[role="button"][aria-label^="Open post"]').last();
     await settle(page, card);
@@ -329,23 +344,16 @@ test.describe('iPhone, cards and threads', () => {
     await expect(talk).toBeVisible();
     await talk.click();
     await expect(talk).toHaveCount(0);
-    await expectOpenUnfocused(page);
+    await expectQuotedUnfocused(page);
   });
 
-  test('inside the thread view the long-press sheet has no Reply (8 Nov 2026)', async ({
+  test('old thread replies show in the chat, each with its quote; no replies row', async ({
     page,
   }) => {
     await openMaya(page);
-    await page.locator('[data-thread-open="replies"]', { hasText: '4 replies' }).click();
-    const view = page.locator('[data-thread-view]');
-    await expect(view).toHaveCSS('opacity', '1');
-    const input = view.getByPlaceholder('Reply', { exact: true });
-    await input.evaluate((el) => (el as HTMLTextAreaElement).blur());
-    const member = view.locator('li[data-msg-id] [data-bubble]').last();
-    await settle(page, member);
-    await hold(page, member);
-    const menu = page.getByRole('menu', { name: 'Message actions' });
-    await expect(menu).toBeVisible();
-    await expect(menu.locator('[data-menu-item="reply"]')).toHaveCount(0);
+    await expect(page.locator('[data-replies-row]')).toHaveCount(0);
+    await expect(
+      page.locator('[data-bubble] [aria-label="Go to quoted message"]').first(),
+    ).toBeVisible();
   });
 });

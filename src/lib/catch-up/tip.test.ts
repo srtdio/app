@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  THREAD_TIP_MAX_SHOWS,
   dismissThreadTip,
   noteThreadTipShown,
   resetThreadTip,
@@ -15,33 +14,29 @@ function store() {
   };
 }
 
-describe('catch-up thread tip', () => {
+const DAY = 24 * 60 * 60 * 1000;
+const NOW = Date.parse('2026-12-07T10:00:00Z');
+
+describe('catch-up reply tip (7 Dec 2026: 3 Got its or 3 days)', () => {
   beforeEach(() => resetThreadTip());
 
-  it('shows until Got it, then never again for that user', () => {
+  it('goes for good after the third Got it, per user', () => {
     const s = store();
-    expect(threadTipVisible('u1', s)).toBe(true);
+    expect(threadTipVisible('u1', {}, s)).toBe(true);
     dismissThreadTip('u1', s);
-    expect(threadTipVisible('u1', s)).toBe(false);
+    dismissThreadTip('u1', s);
+    expect(threadTipVisible('u1', {}, s)).toBe(true);
+    dismissThreadTip('u1', s);
+    expect(threadTipVisible('u1', {}, s)).toBe(false);
     resetThreadTip();
-    expect(threadTipVisible('u1', s)).toBe(false);
-    expect(threadTipVisible('u2', s)).toBe(true);
+    expect(threadTipVisible('u1', {}, s)).toBe(false);
+    expect(threadTipVisible('u2', {}, s)).toBe(true);
   });
 
-  it('the first thread opened from a card dismisses it (same call as Got it)', () => {
+  it('goes for good 3 days after sign-up', () => {
     const s = store();
-    noteThreadTipShown('u1', s);
-    dismissThreadTip('u1', s);
-    expect(threadTipVisible('u1', s)).toBe(false);
-  });
-
-  it('goes by itself after showing on 3 catch-up opens', () => {
-    const s = store();
-    for (let open = 1; open <= THREAD_TIP_MAX_SHOWS; open += 1) {
-      expect(threadTipVisible('u1', s)).toBe(true);
-      noteThreadTipShown('u1', s);
-    }
-    expect(threadTipVisible('u1', s)).toBe(false);
+    const old = new Date(NOW - 3 * DAY).toISOString();
+    expect(threadTipVisible('u1', { joinedAt: old, nowMs: NOW }, s)).toBe(false);
   });
 
   it('a failing storage shows it once per page load', () => {
@@ -53,9 +48,9 @@ describe('catch-up thread tip', () => {
         throw new Error('blocked');
       },
     };
-    expect(threadTipVisible('u1', broken)).toBe(true);
+    expect(threadTipVisible('u1', {}, broken)).toBe(true);
     noteThreadTipShown('u1', broken);
-    expect(threadTipVisible('u1', broken)).toBe(false);
-    expect(threadTipVisible('', store())).toBe(false);
+    expect(threadTipVisible('u1', {}, broken)).toBe(false);
+    expect(threadTipVisible('', {}, store())).toBe(false);
   });
 });

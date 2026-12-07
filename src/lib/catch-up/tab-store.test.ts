@@ -106,21 +106,9 @@ describe('each tab’s queue holds only its kind', () => {
     expect(tabQueue(cards, 'post').find((c) => c.key === 'post:p1')?.entries).toHaveLength(2);
   });
 
-  it('Chat: unread chats (plain messages too) and unread threads; a read chat never shows', () => {
+  it('Chat: one card per unread chat (replies included, 7 Dec 2026); a read chat never shows', () => {
     const chat = chatCards({
       inbox: [],
-      threads: [
-        {
-          channelId: 'c2',
-          rootId: 'm1',
-          replyCount: 1,
-          lastReplyAt: at(5),
-          lastReplyId: 'm2',
-          lastReplySender: null,
-          lastReplyBody: 'ok',
-          unread: true,
-        },
-      ],
       conversations: {
         c1: {
           lastMessageText: 'hi',
@@ -138,8 +126,8 @@ describe('each tab’s queue holds only its kind', () => {
       workspaceId: 'w1',
       selfId: 'u-me',
     });
-    expect(chat.map((c) => c.key)).toEqual(['chat:c1', 'thread:c2:m1']);
-    expect(tabCounts(chat).chat).toBe(2);
+    expect(chat.map((c) => c.key)).toEqual(['chat:c1']);
+    expect(tabCounts(chat).chat).toBe(1);
     expect(tabQueue([...cards, ...chat], 'chat').every((c) => c.kind.startsWith('chat'))).toBe(
       true,
     );

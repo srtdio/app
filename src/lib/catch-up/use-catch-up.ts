@@ -19,7 +19,6 @@ import {
   undoCatchUpRead,
 } from '@/lib/catch-up/writes';
 import { unreadIdsOf, type CatchUpItem } from '@/lib/catch-up/queue';
-import { patchThreadUnread } from '@/lib/catch-up/threads';
 
 /** How long Undo stays offered after a decision (the app's Undo window). */
 export const CATCH_UP_UNDO_MS = 4000;
@@ -45,16 +44,10 @@ export interface CatchUpHooks {
 
 /**
  * Whether Mark as read on `item` writes: an inbox card with unread entries, or
- * any Threads card (its read point is the write; it holds no inbox ids). Pure.
+ * a stand-in chat card (its read cursor is the write; it holds no inbox ids). Pure.
  */
 export function decisionWrites(item: CatchUpItem): boolean {
   return item.source === 'threads' || unreadIdsOf(item).length > 0;
-}
-
-/** A Threads card's read state in the held threads list (its count follows at once). */
-function patchThread(item: CatchUpItem, unread: boolean): void {
-  if (item.source !== 'threads' || item.threadRootId === null) return;
-  patchThreadUnread(item.workspaceId, item.entityId, item.threadRootId, unread);
 }
 
 /** Who hears each card read or put back (a tab's chat count follows at once, 13 Nov 2026). */
@@ -113,7 +106,6 @@ export function useCatchUp(queue: readonly CatchUpItem[], hooks: CatchUpHooks) {
       if (!read || !decisionWrites(item)) return;
       const h = hooksRef.current;
       h.onRead(ids);
-      patchThread(item, false);
       tellItem(item, true);
       const traceId = generateTraceId();
       void markCatchUpRead(supabase, {
@@ -124,7 +116,6 @@ export function useCatchUp(queue: readonly CatchUpItem[], hooks: CatchUpHooks) {
       }).then((result) => {
         if (result.ok) return;
         logger.warn('catch-up: mark read failed', { trace_id: traceId, error: result.message });
-        patchThread(item, true);
         tellItem(item, false);
         hooksRef.current.onUnread(ids);
         hooksRef.current.onFailed('mark as read');
@@ -168,14 +159,12 @@ export function useCatchUp(queue: readonly CatchUpItem[], hooks: CatchUpHooks) {
     if (!last.read || !decisionWrites(last.item)) return;
     const h = hooksRef.current;
     h.onUnread(ids);
-    patchThread(last.item, true);
     tellItem(last.item, false);
     const traceId = generateTraceId();
     void undoCatchUpRead(supabase, { workspaceId: h.workspaceId, item: last.item, traceId }).then(
       (result) => {
         if (result.ok) return;
         logger.warn('catch-up: undo failed', { trace_id: traceId, error: result.message });
-        patchThread(last.item, false);
         hooksRef.current.onRead(ids);
         hooksRef.current.onFailed('undo');
       },
@@ -196,7 +185,6 @@ export function useCatchUp(queue: readonly CatchUpItem[], hooks: CatchUpHooks) {
     setDecisions((prev) => [...prev, ...rest.map((item) => ({ item, read: true }))]);
     setUndoUntil(0);
     h.onRead(unread);
-    for (const item of rest) patchThread(item, false);
     const traceId = generateTraceId();
     const write = threads
       ? markThreadsCatchUpRead(supabase, { items: rest, traceId })
@@ -207,7 +195,6 @@ export function useCatchUp(queue: readonly CatchUpItem[], hooks: CatchUpHooks) {
         return;
       }
       logger.warn('catch-up: mark all read failed', { trace_id: traceId, error: result.message });
-      for (const item of rest) patchThread(item, true);
       hooksRef.current.onUnread(unread);
       hooksRef.current.onFailed('mark as read');
       setDecisions((prev) => prev.slice(0, prev.length - rest.length));

@@ -70,14 +70,9 @@ describe('search inside a chat', () => {
     );
   });
 
-  it('chat: a hit in a reply shows under its root, the thread stays shut (13 Nov 2026)', () => {
+  it('chat: every reply is in the chat (7 Dec 2026), so a hit is walked to in place', () => {
     const thread = read('src/components/chat/MessageThread.tsx');
-    expect(thread).toContain('searchPeek={searchPeek}');
-    expect(thread).toContain(
-      'if (jumpRequest === null || jumpTarget === undefined || !jumpIsReply || peekJump) return;',
-    );
-    expect(thread).toContain(
-      '<div data-search-peek="" className={sized(SEARCH_PEEK_INDENT, props.layout)}>',
-    );
+    expect(thread).toContain('const mainJump = jumpRequest;');
+    expect(thread).not.toContain('searchPeek');
   });
 });

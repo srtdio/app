@@ -2,10 +2,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-// CLAUDE.md: "Thread view: no reply gesture or Reply action inside a thread."
-// Inside a thread view a right swipe is not taken (swipe core `takes`, no
-// movement) and the long-press sheet has no Reply (canReply false). The left
-// swipe (Delete) and the main chat's Reply are untouched.
+// CLAUDE.md: "Thread view (comment threads only): no reply gesture or Reply
+// action inside a thread." The swipe core can refuse a way at lock (`takes`)
+// and the sheet can drop Reply (canReply false). Chat has no thread view since
+// 7 Dec 2026, so every chat row takes both. The left swipe (Delete) stays.
 
 const read = (path: string): string =>
   readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -20,15 +20,9 @@ describe('thread view: no reply gesture or Reply action', () => {
     expect(swipe).toMatch(/!takes\(side\)/);
   });
 
-  it('message rows refuse the right swipe inside a thread view', () => {
-    expect(thread).toMatch(
-      /takes: \(side\) => side !== 'right' \|\| latest\.current\.replyBlocked !== true/,
-    );
-    expect(thread).toMatch(/replyBlocked=\{props\.threads\?\.viewRootId !== undefined\}/);
-  });
-
-  it('the long-press sheet drops Reply inside a thread view', () => {
-    expect(thread).toMatch(/canReply=\{props\.threads\?\.viewRootId === undefined\}/);
+  it('chat has no thread view (7 Dec 2026): every chat row takes the right swipe and Reply', () => {
+    expect(thread).not.toContain('replyBlocked');
+    expect(thread).toMatch(/^\s*canReply$/m);
     expect(menu).toMatch(/if \(props\.canReply !== false\)/);
   });
 

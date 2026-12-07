@@ -131,14 +131,6 @@ describe('RepliesSeparatorRow: the one strip', () => {
     expect(out).toContain('data-thread-root-action="more"');
     expect(out).toContain('-mr-3');
   });
-
-  it('chat thread view: the strip shows at 0 replies, 12 above and 8 below; focus wired', () => {
-    const mt = src('components/chat/MessageThread.tsx');
-    expect(mt).toContain('const strip = threads !== undefined && viewRoot;');
-    expect(mt).toContain('className="mb-2 mt-3"');
-    expect(mt).toContain('onFocusReply={threads?.onFocusReply}');
-    expect(mt).toContain('onFocusReply: () => focusComposerInput(viewComposerInputRef.current)');
-  });
 });
 
 const author = { id: 'u1', name: 'Priya', avatarUrl: null };

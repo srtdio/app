@@ -1,8 +1,8 @@
-// The one-time thread tip (H6) above the composer. Storage rules live in
-// src/lib/chat/thread-tip.ts. Tokens only, so light and dark stay at parity.
+// The chat's reply tip above the composer (7 Dec 2026). Its rule (3 Got its
+// or 3 days) lives in src/lib/chat/thread-tip.ts. Tokens only, so light and dark stay at parity.
 // Flat look: no frame or fill, a --border hairline above it.
 
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import type { ChatLayout } from '@/components/chat/chat-type';
 import { Button } from '@/components/ui/Button';
 import { LANE_STRIP, PHONE_PAD_FLUSH, TEXT_KEY_PULL } from '@/components/ui/layout';
@@ -48,39 +48,30 @@ export function holdTipView(onDismiss: () => void, layout: ChatLayout = 'touch')
   );
 }
 
-// Chat opens already counted this load.
-const countedOpens = new Set<string>();
-
 /**
- * `empty`: the thread has no messages yet (a new chat, empty notes). There is
- * nothing to hold, so the tip waits and is not counted as shown.
+ * `empty`: the chat has no messages yet (a new chat, empty notes): nothing to
+ * reply to, so the tip waits. `joinedAt`: the account's sign-up time (the tip
+ * goes for good 3 days after it). Got it hides it for this chat open (the
+ * mount); the third Got it retires it (lib/chat/thread-tip.ts).
  */
 export function ThreadHoldTip({
   userId,
   layout = 'touch',
   empty = false,
-  openKey,
+  joinedAt = null,
 }: {
   userId: string;
   layout?: ChatLayout;
   empty?: boolean;
-  /** This chat open's key: the tip counts one show per key. */
-  openKey?: string;
+  joinedAt?: string | null;
 }): ReactElement | null {
-  const [show, setShow] = useState(() => shouldShowHoldTip(userId));
+  const [show, setShow] = useState(() => shouldShowHoldTip(userId, { joinedAt }));
   useEffect(() => {
-    setShow(shouldShowHoldTip(userId));
-  }, [userId]);
-  // Counted once per chat open (openKey, else this mount), never per render
-  // or per remount inside the same open (selection, a thread view).
-  const counted = useRef(false);
+    setShow(shouldShowHoldTip(userId, { joinedAt }));
+  }, [userId, joinedAt]);
   useEffect(() => {
-    if (!show || empty) return;
-    if (openKey !== undefined ? countedOpens.has(openKey) : counted.current) return;
-    if (openKey !== undefined) countedOpens.add(openKey);
-    counted.current = true;
-    noteHoldTipShown(userId);
-  }, [show, empty, userId, openKey]);
+    if (show && !empty) noteHoldTipShown(userId);
+  }, [show, empty, userId]);
   if (!show || empty) return null;
   return holdTipView(() => {
     dismissHoldTip(userId);

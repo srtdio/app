@@ -6,13 +6,7 @@ import type { ReactElement } from 'react';
 vi.mock('agora-chat', () => ({
   default: { connection: vi.fn(), message: { create: vi.fn() } },
 }));
-import {
-  MessageBubble,
-  listRailPlans,
-  railRowClass,
-  threadRows,
-  type RowRail,
-} from '@/components/chat/MessageThread';
+import { MessageBubble, railRowClass, type RowRail } from '@/components/chat/MessageThread';
 import {
   RailElbow,
   RailThrough,
@@ -27,7 +21,7 @@ import { SeenLine } from '@/components/chat/ReadingLayer';
 import { PresignCache } from '@/lib/asset-presign';
 import type { ChatProfile } from '@/lib/chat-reads';
 import type { ThreadMessage } from '@/lib/chat/thread';
-import { rowGeometry, type ThreadMembership } from '@/lib/chat/thread-rail';
+import { rowGeometry } from '@/lib/chat/thread-rail';
 
 const cache = new PresignCache({
   endpoint: null,
@@ -226,33 +220,6 @@ describe('group geometry (i4-group-b)', () => {
     const out = bubble(msg('n'), { isGroup: true });
     expect(out).toContain('px-4');
     expect(out).not.toContain('data-rail');
-  });
-});
-
-describe('rail plans over the rendered list', () => {
-  const member: ThreadMembership = { rootId: 'card', postId: 'p1' };
-  const memberOf = (m: ThreadMessage): ThreadMembership | null =>
-    m.threadRootId === 'card' ? member : null;
-  const card = msg('card', { sharedPostIds: ['p1'], body: '' });
-  const a = msg('a', {
-    threadRootId: 'card',
-    reply: { id: 'card', authorUserId: null, preview: '' },
-  });
-  const b = msg('b', { threadRootId: 'card', reply: { id: 'a', authorUserId: null, preview: '' } });
-
-  it('the unread divider ends a run; the next member is chip-headed', () => {
-    const rows = threadRows([card, a, b], Date.parse(AT), 'UTC');
-    const plans = listRailPlans(rows, 'b', memberOf);
-    expect(plans.get('a')?.role).toBe('last');
-    expect(plans.get('b')).toEqual({ role: 'last', chipRoot: 'card', continues: false });
-    const whole = listRailPlans(rows, null, memberOf);
-    expect(whole.get('card')?.role).toBe('root');
-    expect(whole.get('b')?.chipRoot).toBeNull();
-  });
-
-  it('the thread view has no day pills: one run', () => {
-    const later = { ...b, time: Date.parse(AT) + 3 * 86_400_000 };
-    expect(threadRows([card, a, later], Date.parse(AT), 'UTC', { days: false })).toHaveLength(3);
   });
 });
 

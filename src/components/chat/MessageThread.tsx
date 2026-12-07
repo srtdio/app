@@ -14,16 +14,15 @@ import {
   useSyncExternalStore,
   type ReactElement,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import { useUndoableAction, type UndoableAction } from '@/lib/use-undoable-action';
 import {
   OLDER_LOAD_FAILED,
   channelOlderKey,
-  threadOlderKey,
   useOlderPageFailed,
 } from '@/lib/chat/older-page-status';
 import { ThreadHoldTip } from '@/components/chat/ThreadHoldTip';
+import { useOptionalSession } from '@/lib/session-context';
 import { flushSync } from 'react-dom';
 import { isNearBottom } from '@/lib/chat/scroll';
 import { centreDelta, holdActive, JUMP_HOLD_MS, recentreNeeded } from '@/components/chat/jump-hold';
@@ -107,14 +106,13 @@ import {
   transcribeVoiceNote,
   useVoiceRecord,
 } from '@/lib/chat/transcript-store';
-import { formatAgo, rowWhen, threadWhen } from '@/lib/time';
+import { formatAgo } from '@/lib/time';
 import { getDraft, setDraft, strippedReply, type DraftReply } from '@/lib/chat/drafts';
 import {
   HEADER_LINE_TYPE,
   HEADER_NAME_TYPE,
   HEADER_PAD,
   NO_TOUCH_SELECT,
-  SEARCH_PEEK_INDENT,
   sized,
   TYPING_ROW_TYPE,
   useChatLayout,
@@ -139,15 +137,6 @@ import {
   type LightboxDetails,
   type LightboxImage,
 } from '@/components/ui/ImageLightbox';
-import { ThreadViewFill, ThreadViewFrame } from '@/components/chat/ThreadView';
-import { dismissHoldTip } from '@/lib/chat/thread-tip';
-import { ThreadsSheet } from '@/components/chat/ThreadsSheet';
-import {
-  RepliesRow,
-  RepliesSeparatorRow,
-  ThreadChipRow,
-  type RootActions,
-} from '@/components/chat/ThreadRail';
 import { useChipBatch, type PostRefPost } from '@/components/chat/PostRefChip';
 import {
   MessageActionMenu,
@@ -159,10 +148,9 @@ import {
 } from '@/components/chat/MessageActionMenu';
 import { useCancelUpload, useChatStore, useServerNow } from '@/components/chat/ChatStoreProvider';
 import { ideaTitleOf } from '@/components/chat/PlanItemCard';
-import { useSharedCardCache, type ThreadCardCache } from '@/components/chat/PostCard';
 import { PaintLogOverlay, paintLog, paintLogOn } from '@/components/chat/PaintLog';
 import { planTitleOf, usePlanCards } from '@/components/chat/PlanCardsProvider';
-import { ChatStatus, ThreadsStripItem } from '@/components/chat/StatusTicker';
+import { ChatStatus } from '@/components/chat/StatusTicker';
 import { planProgress, todayInZone } from '@/components/chat/plan-card';
 import { briefRoute } from '@/lib/chat/briefs';
 import { useOpenPosts, type UseOpenPosts } from '@/lib/chat/use-open-posts';
@@ -235,7 +223,6 @@ import {
 import type { FindOlderOutcome } from '@/lib/chat/use-chat-thread';
 import {
   aboutState,
-  PAGE_HYDRATION_WAIT_MS,
   admitRows,
   chipPostIds,
   chipTargetFor,
@@ -247,55 +234,9 @@ import {
   rowReady,
   type PageGate,
 } from '@/lib/chat/post-refs';
-import {
-  NO_RAIL,
-  awaitsRootHydration,
-  createThreadCounts,
-  freezeMemberships,
-  isRootCard,
-  localReplyCounts,
-  rootCardOf,
-  REPLY_TITLE,
-  THREAD_TITLE,
-  threadTitleOf,
-  type RootCardTitles,
-  membershipOf,
-  pageCountRoots,
-  railPlans,
-  renderedMembership,
-  replyCountLabel,
-  rootCardPost,
-  rowGeometry,
-  threadReplyCount,
-  withThreadRoot,
-  type MembershipMap,
-  type ThreadCounts,
-  type RailItem,
-  type RailPlan,
-  type ThreadMembership,
-} from '@/lib/chat/thread-rail';
-import { loadThreadReplyCounts } from '@/lib/chat/history';
-import { threadViewRows, useThreadView } from '@/lib/chat/use-thread-view';
-import {
-  chatOpenTarget,
-  firstUnreadReply,
-  isTopLevel,
-  threadsStripLabel,
-  loadThreadsForMe,
-  localThreadReadAt,
-  mainChatMessages,
-  rememberThreadRead,
-  repliesInfoByRoot,
-  repliesLabel,
-  markChatUnread,
-  markThreadUnread,
-  setThreadRead,
-  threadRootOf,
-  withThreadRead,
-  withThreadUnread,
-  type ThreadForMe,
-} from '@/lib/chat/thread-signals';
-import { applyEdit, applyReactionOp, markMessagesDeleted } from '@/lib/chat/thread';
+import { rootCardPost } from '@/lib/chat/thread-rail';
+import { markChatUnread } from '@/lib/chat/thread-signals';
+import { markMessagesDeleted } from '@/lib/chat/thread';
 import { generateTraceId } from '@/lib/trace';
 import { supabase } from '@/lib/supabase';
 import { useWorkspace } from '@/lib/workspace-context';
@@ -371,7 +312,6 @@ import {
   isLinkTarget,
   type RowRail,
   MessageBubble,
-  bubbleMeta as bubbleMetaOf,
   type ThreadRow,
   threadRows,
   type RowHold,
@@ -382,50 +322,6 @@ import {
 
 // MessageBubble and its pieces live in MessageBubble.tsx; re-exported here so
 // every importer keeps its path.
-
-/**
- * The card titles the device already holds, by kind: posts from the chip
- * batch, briefs from the chat's card cache, plans from the plan card cache,
- * plan items (concepts, bank ideas) from the idea card store. Lookups only,
- * never a read. Pure over its inputs.
- */
-export function heldCardTitles(
-  postTitle: (id: string) => string | null,
-  briefs: ThreadCardCache | null,
-  plans: ReturnType<typeof usePlanCards>,
-): RootCardTitles {
-  return {
-    post: postTitle,
-    brief: (id) => briefs?.briefs([id]).briefs.find((b) => b.id === id)?.title ?? null,
-    plan: (id) => planTitleOf(plans, { sharedPlanIds: [id] }),
-    item: (id) => ideaTitleOf({ sharedPlanItemIds: [id] }),
-  };
-}
-
-/**
- * The thread screen's frame (13 Nov 2026): "Chat reply" over the chat's name,
- * so the bar says what you reply in. The list and composer are the caller's
- * children (same elements, no re-render).
- */
-function ThreadViewTitled(props: {
-  subtitle: string;
-  selecting: boolean;
-  onClosed: () => void;
-  behindRef: RefObject<HTMLElement | null>;
-  children: ReactNode;
-}): ReactElement {
-  return (
-    <ThreadViewFrame
-      title={REPLY_TITLE.chat}
-      subtitle={props.subtitle}
-      selecting={props.selecting}
-      onClosed={props.onClosed}
-      behindRef={props.behindRef}
-    >
-      {props.children}
-    </ThreadViewFrame>
-  );
-}
 
 export {
   type BubblePointerHandlers,
@@ -500,8 +396,6 @@ interface MessageThreadProps {
   /** Sender display info keyed by Sorted user id; batched read, never per-row. */
   profiles: Map<string, ChatProfile>;
   messages: ThreadMessage[];
-  /** A thread root's created_at when read (the reply counts read's lower bound); absent: unbounded. */
-  rootCreatedAt?: (rootId: string) => string | undefined;
   loading: boolean;
   /** The latest page failed or timed out: "Couldn't load messages" + Retry, never the empty state. */
   loadFailed?: boolean;
@@ -1036,11 +930,6 @@ export const ABOUT_UNAVAILABLE_TOAST = 'That post is not available here';
 /** Toast when a share cannot be sent (no open conversation). */
 export const SHARE_UNAVAILABLE_TOAST = errorText('share', null);
 
-/** Toast when a thread's root or first page cannot be read; the chat stays as it is. */
-let tipOpens = 0;
-const nextTipOpenSeq = (): number => ++tipOpens;
-const THREAD_OPEN_FAILED_TOAST = errorText('open this thread', null);
-
 /** The thread view composer's placeholder. */
 /** L4: the thread composer's hint. */
 export const THREAD_REPLY_PLACEHOLDER = 'Reply';
@@ -1379,22 +1268,9 @@ export function threadListItems(
   renderTask?: (row: Extract<ThreadRow, { kind: 'task' }>) => ReactElement,
   /** The last older page failed (FT41): its Retry; the row replaces Load older. */
   retryOlder?: () => void,
-  /**
-   * Top aligned: the spacer takes no slack. The thread view (openAtTop,
-   * 13 Nov 2026, Slack): its first message at the top.
-   */
-  topAligned = false,
 ): ReactElement[] {
   const items: ReactElement[] = [
-    <li
-      key="thread-spacer"
-      aria-hidden="true"
-      data-thread-spacer=""
-      {...(topAligned ? { 'data-thread-top': '' } : {})}
-      // A thread (top aligned): 4 more on the list's 8, 12 under the top bar,
-      // as every thread (13 Nov 2026).
-      className={topAligned ? 'h-1 shrink-0' : 'mt-auto'}
-    />,
+    <li key="thread-spacer" aria-hidden="true" data-thread-spacer="" className="mt-auto" />,
   ];
   if (retryOlder !== undefined && !loadingOlder) {
     items.push(olderLoadErrorRow(retryOlder));
@@ -1483,13 +1359,6 @@ interface MessageRowProps {
   reducedMotion: boolean;
   /** Swiped right past the threshold: the same reply path as the menu's Reply. */
   onSwipeReply: (message: ThreadMessage) => void;
-  /** A plain tap on the row: opens its thread; on touch the reply box is not focused. */
-  onTapOpenThread: (message: ThreadMessage) => void;
-  /**
-   * Inside a thread view: no reply gesture. A right swipe is not taken at all
-   * (no movement, no icon); the left swipe (Delete) stays.
-   */
-  replyBlocked?: boolean;
   /** Swiped left past the threshold: the long-press menu's Delete (its sheet, confirm or Undo). */
   onSwipeDelete?: (message: ThreadMessage) => void;
   /** Whether the menu offers Delete on this message now (the left swipe's canTrigger). */
@@ -1556,13 +1425,12 @@ const MessageRow = memo(function MessageRow(props: MessageRowProps): ReactElemen
       direction: 'both',
       onReply: () => latest.current.onSwipeReply(latest.current.message),
       onLeft: () => latest.current.onSwipeDelete?.(latest.current.message),
-      takes: (side) => side !== 'right' || latest.current.replyBlocked !== true,
-      // A tap that rolled sideways locked as a swipe: it still opens the thread.
+      // A tap that rolled sideways locked as a swipe: it still opens the sheet.
       onTap: (target) => {
         const p = latest.current;
         if (p.selection !== undefined || p.selectingText === true) return;
-        if (p.replyBlocked === true || p.message.deleted === true) return;
-        if (swipeTapOpens(target, bubbleRef.current)) p.onTapOpenThread(p.message);
+        if (p.message.deleted === true) return;
+        if (swipeTapOpens(target, bubbleRef.current)) open(bubbleRect());
       },
       canTrigger: (side) => {
         const ok = rowSwipeCanTrigger(side, latest.current.message, latest.current.canSwipeDelete);
@@ -1732,13 +1600,9 @@ const MessageRow = memo(function MessageRow(props: MessageRowProps): ReactElemen
       quoted={props.quoted}
       bubbleRef={bubbleRef}
       rowRef={rowRef}
-      // Tap to open the thread (GOAL 1): as swipe right, never in the thread
-      // view, while selecting or on a deleted row.
-      onTapOpen={
-        selecting || props.replyBlocked === true || props.message.deleted === true
-          ? undefined
-          : () => latest.current.onTapOpenThread(latest.current.message)
-      }
+      // 7 Dec 2026: a tap opens the same sheet as long-press (Reply quotes
+      // the message); never while selecting or on a deleted row.
+      onTapOpen={selecting || props.message.deleted === true ? undefined : () => open(bubbleRect())}
       swipe={rowSwipe}
       press={{
         handlers: pointer,
@@ -1914,52 +1778,6 @@ export function createSelectionGesture(deps: {
   };
 }
 
-/** What a thread list needs to draw card threads. */
-interface ThreadBodyThreads {
-  /** A row's thread as it renders now (decided at its first paint). */
-  memberOf: (message: ThreadMessage) => ThreadMembership | null;
-  /** A thread's reply count, null when unknown. */
-  countOf: (rootId: string) => number | null;
-  /** The post a root's chip names (null: not visible). */
-  postOf: (rootId: string) => PostRefPost | null;
-  onOpen: (rootId: string) => void;
-  /** The thread view: its root card (indented 29px, with the separator under it). */
-  viewRootId?: string | undefined;
-  /** The thread view's strip with no replies: focus its reply box. */
-  onFocusReply?: (() => void) | undefined;
-}
-
-/**
- * The rail plan over a rendered list: day pills and the unread divider end a
- * run (the divider is a full-width line the rail never crosses). Pure.
- */
-export function listRailPlans(
-  rows: readonly ThreadRow[],
-  unreadFirstId: string | null,
-  memberOf: (message: ThreadMessage) => ThreadMembership | null,
-): Map<string, RailPlan> {
-  const items: RailItem<ThreadMessage>[] = [];
-  for (const row of rows) {
-    if (row.kind !== 'message') {
-      items.push({ kind: 'break' });
-      continue;
-    }
-    if (row.message.id === unreadFirstId) items.push({ kind: 'break' });
-    items.push({ kind: 'message', message: row.message });
-  }
-  return railPlans(items, memberOf);
-}
-
-/** L3: one root's replies row as the main chat draws it (RepliesRow). */
-export interface RepliesRowData {
-  label: string;
-  repliers: { id: string; name: string; src?: string | undefined }[];
-  /** The last reply's time (rowWhen): "Today at 10:12 AM". */
-  time: string;
-  unread: boolean;
-  onOpen: () => void;
-}
-
 /** The thread list's props (the chat's list and the thread view's list). */
 type ThreadBodyProps = Parameters<typeof ThreadBody>[0];
 
@@ -1992,14 +1810,6 @@ function ThreadBody(
     showTicks: boolean;
     isGroup: boolean;
     onReply: (message: ThreadMessage) => void;
-    /** A plain tap on a row (12 Nov 2026): opens its thread, keyboard down on touch; absent: as Reply. */
-    onOpenThread?: (message: ThreadMessage) => void;
-    /**
-     * The thread view (13 Nov 2026, Slack): top aligned, opens at the first
-     * message for context; it follows the end only once the reader is there
-     * or sends. The main chat never passes it.
-     */
-    openAtTop?: boolean;
     /** Present while selection mode is on. */
     selection?: { selected: ReadonlySet<string>; onToggle: (id: string) => void };
     /**
@@ -2022,30 +1832,14 @@ function ThreadBody(
     /** A jump-to request (seq makes a repeat of the same id fire again). */
     /** quiet: a search jump whose message is gone opens the chat with no toast. */
     jumpRequest: { id: string; seq: number; quiet?: boolean } | null;
-    /**
-     * Search inside the chat (13 Nov 2026): the current hit when it is a thread
-     * reply, shown alone under its root's replies row (the thread stays shut).
-     */
-    searchPeek?: { rootId: string; message: ThreadMessage; onOpen: () => void } | null;
     onEnsureLoaded?: (messageId: string) => Promise<FindOlderOutcome>;
     /** A message's post chip (undefined keeps its quote). */
     chipFor?: (message: ThreadMessage) => BubbleChip | undefined;
     onTalkAbout?: (postId: string, messageId: string) => void;
     /** Inside the gesture that ends a Talk about: focus the composer. */
     onTalkAboutFocus?: () => void;
-    /** The thread view: a "Load older" row at the top instead of scroll-to-top paging. */
-    loadOlderRow?: boolean;
     /** Which list's older-page outcome to read (older-page-status.ts); absent: never failed. */
     olderKey?: string;
-    /** Card threads: the rail, chips and "N replies"; absent draws none. */
-    threads?: ThreadBodyThreads;
-    /**
-     * L3: the main chat's replies row under a thread root (null: none). Absent
-     * in the thread screen, which shows its "N replies" separator instead.
-     */
-    repliesFor?: (message: ThreadMessage) => RepliesRowData | null;
-    /** L4: the thread screen: no reply quote or post chip on a reply (every reply targets the root). */
-    hideQuotes?: boolean;
     /** L11: menu "Mark unread"; absent hides it. */
     onMarkUnread?: (message: ThreadMessage) => void;
     /** L12: menu "Add to Tasks"; absent hides it. */
@@ -2267,7 +2061,7 @@ function ThreadBody(
   // Stick-to-bottom: the intent to stay on the latest message (true on open,
   // after an own send; only the reader's gestures let go of it), and who moved
   // the list last. The thread remounts per channel, so each chat opens pinned.
-  const stickRef = useRef(props.openAtTop === true ? false : openingIntent());
+  const stickRef = useRef(openingIntent());
   const sourceRef = useRef<ScrollSource>('program');
   // The scroll height before an older page was requested, so the prepended rows
   // do not move what the reader was looking at.
@@ -2528,19 +2322,6 @@ function ThreadBody(
       else recentreOn(id);
     });
   }, [jumpRequest, reveal, pin, recentreOn]);
-  // A search hit in a reply (13 Nov 2026): the walk lands on its root; once the
-  // reply shows under the root's replies row, the jump moves on to it.
-  const peekId = props.searchPeek?.message.id ?? null;
-  useEffect(() => {
-    if (peekId === null) return;
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        // The reply's row carries its own id, so the chat's jump takes it over.
-        reveal(peekId, JUMP_HIGHLIGHT_MS);
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [peekId, reveal]);
   // New rows: a pending jump owns the position while its pages land; an older
   // page keeps the reader where they were; else an own send takes hold of the
   // bottom again and, while the intent holds, the list pins instantly before
@@ -2730,11 +2511,7 @@ function ThreadBody(
     const last = msgs[msgs.length - 1];
     const prevId = countedNewestRef.current;
     countedNewestRef.current = last?.id ?? null;
-    // A thread (openAtTop, 13 Nov 2026): the arrow means rows below the fold.
-    const list = listRef.current;
-    setShowLatest(
-      props.openAtTop === true ? list !== null && bottomDistance(list) > 1 : !stickRef.current,
-    );
+    setShowLatest(!stickRef.current);
     if (stickRef.current) {
       setNewCount(0);
       return;
@@ -2744,7 +2521,7 @@ function ThreadBody(
     if (at < 0) return;
     const added = msgs.slice(at + 1).filter((m) => !m.mine).length;
     if (added > 0) setNewCount((n) => n + added);
-  }, [props.messages, props.openAtTop, bottomDistance]);
+  }, [props.messages]);
   const toLatest = (): void => {
     pendingJumpRef.current = null;
     stickRef.current = true;
@@ -2878,34 +2655,7 @@ function ThreadBody(
     (m: ThreadMessage, index: number) => setViewer({ messageId: m.id, index }),
     [],
   );
-  // The thread view's divider acts on its ROOT exactly as the root's
-  // long-press sheet does: Add to Tasks, Forward, and More (the sheet itself).
-  // An action the sheet would not offer is not drawn.
-  const rootActionsFor = (m: ThreadMessage): RootActions => {
-    const live = m.state === 'sent' && m.deleted !== true;
-    const plan = isPlanMessage(m) || isIdeaMessage(m);
-    const addToTask = props.onAddToTask;
-    const forward = props.onForwardMessage;
-    return {
-      ...(addToTask !== undefined && live && !plan && taskTitleOf(m) !== ''
-        ? { onTasks: () => addToTask(m) }
-        : {}),
-      ...(forward !== undefined && canForward(m) && !plan
-        ? {
-            onForward: () => {
-              anchorSelection(m);
-              if (forward(m) !== true) selectionScroll.cancelEntry();
-            },
-          }
-        : {}),
-      // The sheet opens only with an anchor: the ⋮ button's own box.
-      ...(m.deleted !== true
-        ? { onMore: (from: HTMLElement) => onOpenRow(m, from.getBoundingClientRect(), null) }
-        : {}),
-    };
-  };
   const onSwipeReply = useStableCallback(props.onReply);
-  const onTapOpenThread = useStableCallback(props.onOpenThread ?? props.onReply);
   // Swipe left: exactly the long-press menu's Delete (its rule, its sheet).
   const canSwipeDelete = useStableCallback(
     (m: ThreadMessage): boolean =>
@@ -2944,7 +2694,6 @@ function ThreadBody(
   const chipsRef = useRef(new Map<string, BubbleChip>());
   const rowCachesRef = useRef<{
     meta: (id: string, value: BubbleMeta) => BubbleMeta;
-    rail: (id: string, value: RowRail | undefined) => RowRail | undefined;
     selection: (id: string, value: RowSelection) => RowSelection;
     chip: (id: string, value: BubbleChip | undefined) => BubbleChip | undefined;
     postRefs: (id: string, value: BubblePostRefs) => BubblePostRefs;
@@ -2953,7 +2702,6 @@ function ThreadBody(
   } | null>(null);
   rowCachesRef.current ??= {
     meta: createStableCache<BubbleMeta>(),
-    rail: createStableCache<RowRail | undefined>(),
     selection: createStableCache<RowSelection>(),
     chip: createStableCache<BubbleChip | undefined>(),
     postRefs: createStableCache<BubblePostRefs>(),
@@ -3068,16 +2816,10 @@ function ThreadBody(
     canRemoveSingleFile(menu.message, props.viewerUserId ?? '')
       ? menu.message.attachments[0]
       : undefined;
-  // Card threads: decided per row at first paint; the rail, its chips and
-  // "N replies" are hidden while selecting (rows then keep today's place).
-  const memberOf = props.threads?.memberOf;
-  const threads = props.selection === undefined ? props.threads : undefined;
   // The window's rows, grouped with one loaded message past each edge so the
   // edge rows keep their true head, tail and day pill.
   const lead = props.messages[win.start - 1];
   const trail = props.messages[win.end];
-  // Set by the thread view's root row as it renders: the next row starts under the strip.
-  let afterStrip = false;
   const listRows = cropToWindow(
     threadRows(
       props.messages.slice(
@@ -3088,7 +2830,7 @@ function ThreadBody(
       undefined,
       {
         showTicks: props.showTicks,
-        days: props.threads?.viewRootId === undefined,
+        days: true,
         ...(props.taskLines !== undefined ? { taskEvents: props.taskLines.events } : {}),
       },
     ),
@@ -3097,10 +2839,6 @@ function ThreadBody(
     trail?.id ?? null,
   );
   const taskCtx = props.taskLines?.ctx;
-  const plans =
-    threads !== undefined
-      ? listRailPlans(listRows, unread?.kind === 'loaded' ? unread.firstId : null, threads.memberOf)
-      : new Map<string, RailPlan>();
   return (
     <PersonSourceContext.Provider value={sourceProvider?.draft !== undefined ? personSource : null}>
       <div data-thread-viewport="" className="relative flex min-h-0 flex-1 flex-col">
@@ -3132,7 +2870,7 @@ function ThreadBody(
               source: sourceRef.current,
               distanceFromBottom: bottomDistance(el),
             });
-            setShowLatest(props.openAtTop === true ? bottomDistance(el) > 1 : !stickRef.current);
+            setShowLatest(!stickRef.current);
             if (stickRef.current) setNewCount(0);
             updatePill();
             // Near an edge of the window with loaded rows past it: STEP more
@@ -3176,7 +2914,6 @@ function ThreadBody(
               props.onLoadOlder?.();
             }
           }}
-          {...(props.openAtTop === true ? { 'data-thread-open-top': '' } : {})}
           className={THREAD_LIST_CLASS}
         >
           {props.loadFailed === true ? threadLoadErrorRow(props.onRetryLoad) : null}
@@ -3184,57 +2921,7 @@ function ThreadBody(
             listRows,
             props.loadingOlder === true,
             (row, afterLabelIn) => {
-              // The first reply under the thread strip: the strip carries the gap (8),
-              // and it always heads (photo, name, time) under the strip.
-              const firstUnderStrip = afterStrip;
-              const afterLabel = afterLabelIn || afterStrip;
-              afterStrip = false;
-              const plan = plans.get(row.message.id) ?? NO_RAIL;
-              const chipRoot = plan.chipRoot;
-              const viewRoot = threads?.viewRootId === row.message.id;
-              const rootCard = isRootCard(row.message);
-              // A left root card keeps its shifted place from its first paint,
-              // so its first reply never moves it.
-              // 9 Nov 2026 (rule 1): the thread view's root keeps the text
-              // column (no 29px shift), so the strip's label lines up under it.
-              const rowRail: RowRail | undefined =
-                threads !== undefined &&
-                !viewRoot &&
-                (plan.role !== null || (rootCard && !row.message.mine))
-                  ? {
-                      role: plan.role,
-                      geometry: rowGeometry({
-                        role: plan.role,
-                        mine: row.message.mine,
-                        isGroup: props.isGroup,
-                        photo: props.isGroup && !row.message.mine && row.head,
-                        selecting: false,
-                        viewRoot,
-                        rootCard,
-                      }),
-                    }
-                  : undefined;
-              // L4: the thread screen's root (any message, not only a card)
-              // heads the "N replies" separator; the main chat draws the
-              // replies row instead (repliesFor).
-              // 9 Nov 2026: the one thread strip shows at 0 too ("Reply in thread").
-              const strip = threads !== undefined && viewRoot;
-              // 9 Nov 2026: the thread view's root and replies (threadWhen times).
-              const inView = threads?.viewRootId !== undefined;
-              const threadPlace = inView ? (viewRoot ? 'root' : 'reply') : undefined;
-              const rowMeta = inView
-                ? {
-                    ...row.meta,
-                    time: threadWhen(row.message.time, viewRoot ? 'date' : 'relative'),
-                  }
-                : row.meta;
-              const replies = strip ? replyCountLabel(threads.countOf(row.message.id)) : null;
-              if (strip) afterStrip = true;
-              const repliesRow =
-                props.repliesFor !== undefined && props.selection === undefined
-                  ? props.repliesFor(row.message)
-                  : null;
-              const openThread = (rootId: string): void => threads?.onOpen(rootId);
+              const afterLabel = afterLabelIn;
               const id = row.message.id;
               // The chip as drawn: its post, and a tap that runs the latest chip's.
               const chipNow = props.chipFor?.(row.message);
@@ -3250,14 +2937,6 @@ function ThreadBody(
                 <Fragment key={row.message.id}>
                   {unread?.kind === 'loaded' && unread.firstId === row.message.id ? (
                     <UnreadDivider count={unread.count} />
-                  ) : null}
-                  {threads !== undefined && chipRoot !== null ? (
-                    <ThreadChipRow
-                      post={threads.postOf(chipRoot)}
-                      count={threads.countOf(chipRoot)}
-                      coarse={coarsePointer}
-                      onOpen={() => openThread(chipRoot)}
-                    />
                   ) : null}
                   {/* One broken message never blanks the thread: it shows a line instead. */}
                   <ErrorBoundary
@@ -3281,22 +2960,20 @@ function ThreadBody(
                       presignEnabled={props.presignEnabled}
                       showTicks={props.showTicks}
                       isGroup={props.isGroup}
-                      head={row.head || firstUnderStrip}
+                      head={row.head}
                       tail={row.tail}
                       afterLabel={afterLabel}
                       layout={props.layout}
                       viewerUserId={props.viewerUserId}
                       mentions={rowMentions}
                       workspaceId={props.workspaceId}
-                      meta={rowCaches.meta(id, rowMeta)}
+                      meta={rowCaches.meta(id, row.meta)}
                       onOpen={onOpenRow}
                       onOpenImage={onOpenImage}
                       hoverMenu={hoverMenu}
                       coarsePointer={coarsePointer}
                       reducedMotion={reducedMotion}
                       onSwipeReply={onSwipeReply}
-                      onTapOpenThread={onTapOpenThread}
-                      replyBlocked={props.threads?.viewRootId !== undefined}
                       onSwipeDelete={onSwipeDelete}
                       canSwipeDelete={canSwipeDelete}
                       onJumpToMessage={onJumpToMessage}
@@ -3313,9 +2990,6 @@ function ThreadBody(
                         onTalkAbout: onTalkAboutRow,
                         onTalkAboutFocus: onTalkAboutFocusRow,
                       })}
-                      threadMember={props.hideQuotes === true || memberOf?.(row.message) != null}
-                      threadPlace={threadPlace}
-                      rail={rowCaches.rail(id, rowRail)}
                       {...(props.selection !== undefined
                         ? {
                             selection: rowCaches.selection(id, {
@@ -3343,95 +3017,26 @@ function ThreadBody(
                       selectingText={selectingTextId === row.message.id}
                     />
                   </ErrorBoundary>
-                  {repliesRow !== null ? (
-                    <RepliesRow
-                      label={repliesRow.label}
-                      repliers={repliesRow.repliers}
-                      time={repliesRow.time}
-                      unread={repliesRow.unread}
-                      coarse={coarsePointer}
-                      onOpen={() => repliesRow.onOpen()}
-                    />
-                  ) : null}
-                  {props.searchPeek != null && props.searchPeek.rootId === row.message.id ? (
-                    <div data-search-peek="" className={sized(SEARCH_PEEK_INDENT, props.layout)}>
-                      <MessageRow
-                        message={props.searchPeek.message}
-                        profiles={props.profiles}
-                        cache={props.cache}
-                        presignEnabled={props.presignEnabled}
-                        showTicks={props.showTicks}
-                        isGroup={props.isGroup}
-                        head
-                        tail
-                        afterLabel={false}
-                        layout={props.layout}
-                        viewerUserId={props.viewerUserId}
-                        mentions={rowMentions}
-                        workspaceId={props.workspaceId}
-                        meta={bubbleMetaOf(props.searchPeek.message, undefined, {
-                          showTicks: props.showTicks,
-                        })}
-                        onOpen={onOpenRow}
-                        onOpenImage={onOpenImage}
-                        hoverMenu={hoverMenu}
-                        coarsePointer={coarsePointer}
-                        reducedMotion={reducedMotion}
-                        onSwipeReply={props.searchPeek.onOpen}
-                        onTapOpenThread={props.searchPeek.onOpen}
-                        // A thread's reply, as its thread draws it (no quote of its parent).
-                        threadMember
-                      />
-                    </div>
-                  ) : null}
-                  {strip ? (
-                    <RepliesSeparatorRow
-                      label={replies}
-                      through={plan.continues}
-                      coarse={coarsePointer}
-                      family="chat"
-                      className="mb-2 mt-3"
-                      onFocusReply={threads?.onFocusReply}
-                      actions={rootActionsFor(row.message)}
-                    />
-                  ) : null}
                   {props.reading?.seen?.messageId === row.message.id ? (
-                    <SeenLine
-                      readAt={props.reading.seen.readAt}
-                      layout={props.layout}
-                      rail={plan.continues}
-                    />
+                    <SeenLine readAt={props.reading.seen.readAt} layout={props.layout} />
                   ) : null}
                   {props.reading?.readBy?.messageId === row.message.id ? (
                     <ReadByLine
                       label={props.reading.readBy.label}
                       layout={props.layout}
                       onOpen={() => props.onOpenReadInfo?.()}
-                      rail={plan.continues}
                     />
                   ) : null}
                 </Fragment>
               );
             },
-            // The thread view's Load older reads the older page: only once
-            // the window is at the first loaded row (above it, scrolling up
-            // mounts the loaded rows).
-            props.loadOlderRow === true && props.hasMore === true && win.start === 0
-              ? () => {
-                  const el = listRef.current;
-                  if (el === null || anchorHeightRef.current !== null) return;
-                  // The prepended page keeps the reader where they were.
-                  anchorHeightRef.current = el.scrollHeight;
-                  props.onLoadOlder?.();
-                }
-              : undefined,
+            undefined,
             props.layout,
             coarsePointer,
             taskCtx !== undefined
               ? (row) => <TaskEventLine key={row.key} line={row.line} ctx={taskCtx} />
               : undefined,
             olderFailed && props.loadingOlder !== true && win.start === 0 ? retryOlder : undefined,
-            props.openAtTop === true,
           )}
         </ul>
         {unread !== undefined && unread !== null && pill !== 'unknown' ? (
@@ -3524,7 +3129,7 @@ function ThreadBody(
               menu.message.reactions.find((r) => r.mine)?.emoji === emoji,
             );
         }}
-        canReply={props.threads?.viewRootId === undefined}
+        canReply
         onReply={() => {
           if (menu) props.onReply(menu.message);
         }}
@@ -4249,97 +3854,9 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
   const [aboutDraft, setAboutDraft] = useState<{ postId: string; cardMessageId: string } | null>(
     null,
   );
-  // Card threads: each row's thread is decided once, at its first paint.
-  const frozenRef = useRef<MembershipMap>(new Map());
-  // Reply counts of root cards that are not loaded: one read per history page.
-  const [countsVersion, setCountsVersion] = useState(0);
-  const countsRef = useRef<ThreadCounts | null>(null);
-  const rootCreatedAtRef = useRef(props.rootCreatedAt);
-  rootCreatedAtRef.current = props.rootCreatedAt;
-  countsRef.current ??= createThreadCounts((rootIds) =>
-    channelId !== undefined
-      ? loadThreadReplyCounts(supabase, channelId, rootIds, generateTraceId(), (id) =>
-          rootCreatedAtRef.current?.(id),
-        )
-      : Promise.resolve({ ok: true, data: new Map() }),
-  );
-  const counts = countsRef.current;
-  // The open card thread (full screen over the chat) and its reply draft.
-  const threadView = useThreadView({ channelId, currentUserId: props.currentUserId ?? '' });
-  const [, setViewReply] = useState<DraftReply | null>(null);
-  const view = threadView.view;
-  // L3: a Reply opens the thread with its composer focused.
-  const [viewFocus, setViewFocus] = useState(false);
-  // L5/L6b: the threads I am in, one chat_threads_for_me call started with the
-  // chat (in parallel with the first history page, never awaited before the
-  // first paint); a later reply from someone else reads it again.
-  const [threadsForMe, setThreadsForMe] = useState<{
-    channelId: string;
-    rows: ThreadForMe[];
-  } | null>(null);
-  const latestReplyKey = useMemo(() => {
-    for (let i = props.messages.length - 1; i >= 0; i -= 1) {
-      const m = props.messages[i];
-      if (m !== undefined && typeof m.threadRootId === 'string' && !m.mine) return m.id;
-    }
-    return null;
-  }, [props.messages]);
-  // L6b: whether this chat's first page has painted, and the threads-for-me
-  // answer when it landed before that paint (only then may the chat open
-  // straight onto the Threads sheet; a later answer shows the strip item only).
-  const paintedRef = useRef<string | null>(null);
-  const earlyThreadsRef = useRef<{ channelId: string; rows: ThreadForMe[] } | null>(null);
-  const [threadsOpen, setThreadsOpen] = useState(false);
-  useEffect(() => {
-    if (channelId === undefined || props.notes === true) return;
-    let live = true;
-    void loadThreadsForMe(supabase, channelId, generateTraceId()).then((result) => {
-      if (!live) return;
-      if (!result.ok) {
-        logger.warn('chat: threads for me read failed', { error: result.error.message });
-        return;
-      }
-      if (paintedRef.current !== channelId) {
-        earlyThreadsRef.current = { channelId, rows: result.data };
-      }
-      setThreadsForMe({ channelId, rows: result.data });
-    });
-    return () => {
-      live = false;
-    };
-  }, [channelId, props.notes, latestReplyKey]);
-  const myThreads =
-    threadsForMe !== null && threadsForMe.channelId === channelId ? threadsForMe.rows : null;
-  // The view's replies the chat has not loaded (older than its pages).
-  const viewOnly = useMemo(() => {
-    if (view === null) return [];
-    const loaded = new Set(props.messages.map((m) => m.id));
-    return view.fetched.filter((m) => !loaded.has(m.id));
-  }, [view, props.messages]);
-  // The open thread: its root, then its replies oldest first (the chat's loaded
-  // rows win over the view's own copies, so live arrivals and own sends show).
-  // The view's own rows (older than the chat's pages) take the removed-files
-  // overlay too; the chat's rows already carry it.
-  const viewOverlay = useSyncExternalStore(
-    removedFilesStore.subscribe,
-    () => removedFilesStore.get(channelId ?? ''),
-    () => removedFilesStore.get(channelId ?? ''),
-  );
-  const viewParts = useMemo(() => {
-    if (view === null) return null;
-    const parts = threadViewRows(view, props.messages);
-    const [root, ...replies] = applyRemovedOverlay([parts.root, ...parts.replies], viewOverlay);
-    return root !== undefined ? { root, replies } : parts;
-  }, [view, props.messages, viewOverlay]);
-  const viewMessages = useMemo(
-    () => (viewParts !== null ? [viewParts.root, ...viewParts.replies] : []),
-    [viewParts],
-  );
-  // Every message an action can name: the chat's loaded rows and the view's own.
-  const actionable = useMemo(
-    () => (viewOnly.length > 0 ? [...props.messages, ...viewOnly] : props.messages),
-    [props.messages, viewOnly],
-  );
+  // Chat replies are WhatsApp quotes (7 Dec 2026): every message, quote
+  // replies included, sits in the chat; there is no thread view.
+  const actionable = props.messages;
   // A share just sent: its card message becomes the About once the outbox bubble lands.
   const cardWaitRef = useRef(createCardExpectation());
   const cardWait = cardWaitRef.current;
@@ -4442,8 +3959,6 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
     userId: props.currentUserId ?? null,
   });
   const statusPlanCards = usePlanCards();
-  // Read only (no subscription here): ThreadViewTitled re-renders the header alone.
-  const briefCards = useSharedCardCache(false);
   // Chat open, paint together: the first page waits (at most OPEN_HOLD_MS from
   // the tap, else from this mount) for the viewer side, the ticker's
   // inputs and the bundles of the plan cards on it, so they all paint in one
@@ -4605,7 +4120,6 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
       toast.show({ title: result.message });
       return;
     }
-    threadView.update((rows) => markMessagesDeleted(rows, ids));
     if (result.toast !== undefined) toast.show({ title: result.toast });
   };
   // FT39: a text-only message deletes behind a 4s Undo. It reads as a
@@ -4617,14 +4131,11 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
   const deleteWithUndo = (message: ThreadMessage): void => {
     if (onDeleteMessages === undefined) return;
     const id = message.id;
-    const original = message;
     // Bound now: the commit may run after the chat was left (unmount flush).
     const forChannel = props.channelId;
     tombstone?.(id, true);
-    threadView.update((rows) => markMessagesDeleted(rows, [id]));
     const revert = (): void => {
       tombstone?.(id, false);
-      threadView.update((rows) => rows.map((r) => (r.id === id ? original : r)));
     };
     undoable.run({
       label: MESSAGE_DELETED_UNDO,
@@ -4742,20 +4253,16 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
   }, [selecting]);
   // The composers' inputs: a Reply focuses them inside the user's own event.
   const composerInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const viewComposerInputRef = useRef<HTMLTextAreaElement | null>(null);
-  // L3/L14: Reply (sheet tile, swipe right, laptop right-click) opens that
-  // message's thread with its composer focused; no quote-reply in the main chat.
-  const openThreadRef = useRef<(rootId: string, focus?: boolean, gesture?: boolean) => void>(
-    () => undefined,
-  );
-  const handleReply = (message: ThreadMessage): void => {
-    openThreadRef.current(threadRootOf(message), true, true);
+  // 7 Dec 2026 (WhatsApp): Reply (sheet tile, swipe right, laptop menu) puts
+  // the message's quote above the box; the send replies to it.
+  const startReply = (message: ThreadMessage, focus = true): void => {
+    setReplyDraft({
+      authorName: senderName(message, props.profiles),
+      quote: { id: message.id, authorUserId: message.senderUserId, preview: replyPreview(message) },
+    });
+    if (focus) focusComposerInput(composerInputRef.current);
   };
-  // 12 Nov 2026: a plain tap opens the thread with the keyboard down on touch
-  // (no focus); a laptop keeps the cursor in the reply box (no keyboard there).
-  const handleTapOpen = (message: ThreadMessage): void => {
-    openThreadRef.current(threadRootOf(message), finePointer, true);
-  };
+  const handleReply = (message: ThreadMessage): void => startReply(message);
   // The quoted message became a tombstone: the reply chip loses its text and
   // reads the deleted label (the draft map is stripped by the store too).
   const replyQuoteId =
@@ -4800,15 +4307,12 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
   });
   const searching = chatSearch.open && !selecting;
 
-  // Thread lookups: every loaded row, plus the open thread's root (a reply sent
-  // from the view lands in the chat with its root known even when the chat has
-  // not loaded the card).
+  // Lookups over every loaded row.
   const loadedIds = useMemo(() => new Set(props.messages.map((m) => m.id)), [props.messages]);
-  const known = useMemo(() => {
-    const byId = new Map<string, ThreadMessage>(props.messages.map((m) => [m.id, m]));
-    if (view !== null && !byId.has(view.rootId)) byId.set(view.rootId, view.root);
-    return byId;
-  }, [props.messages, view]);
+  const known = useMemo(
+    () => new Map<string, ThreadMessage>(props.messages.map((m) => [m.id, m])),
+    [props.messages],
+  );
   // Chips: one batch over every chip's post, plus the thread cards' and the About posts.
   const parentIndex = useMemo(() => parentIndexOf(props.messages), [props.messages]);
   const chipIds = useMemo(
@@ -4822,10 +4326,8 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
       const post = rootCardPost(m.threadRootId, m, known);
       if (typeof post === 'string') ids.add(post);
     }
-    const viewCard = view !== null ? rootCardOf(view.root) : null;
-    if (viewCard?.kind === 'post') ids.add(viewCard.id);
     return [...ids];
-  }, [props.messages, known, view]);
+  }, [props.messages, known]);
   const batchIds = useMemo(
     () =>
       [...chipIds, ...threadPostIds, aboutDraft?.postId].filter(
@@ -4860,68 +4362,16 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
           parentIndex,
           chipSettled,
           nowMs,
-          loaded: loadedIds,
-          countSettled: counts.settled,
-          threadPost: (gated) => {
-            const message = known.get(gated.id);
-            const member =
-              message !== undefined ? membershipOf(message, known, frozenRef.current) : null;
-            return member != null ? member.postId : null;
-          },
         }) && taskLinesReady(row.time, since, nowMs, taskCovers),
       nowMs,
     );
     gateRef.current = next.gate;
     // The cut's own moment: a deadline at or before it was judged by this cut.
     return { ...next, nowMs };
-    // hydrationTick re-runs the cut once a hydration wait has run out;
-    // countsVersion once a page's counts read is in.
+    // hydrationTick re-runs the cut once a hydration wait has run out.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    channelKey,
-    props.messages,
-    parentIndex,
-    chipSettled,
-    hydrationTick,
-    countsVersion,
-    loadedIds,
-    known,
-    taskCovers,
-  ]);
+  }, [channelKey, props.messages, parentIndex, chipSettled, hydrationTick, taskCovers]);
   const onScreen = admitted.rows;
-  // Each row's thread, decided as it goes on screen and kept from then on.
-  const frozen = useMemo(
-    () => freezeMemberships(onScreen, known, frozenRef.current),
-    [onScreen, known],
-  );
-  // The page's counts read: once every page row's root is hydrated, the
-  // not-loaded card roots of the page, in one call (none per row).
-  const localCounts = useMemo(() => localReplyCounts(props.messages), [props.messages]);
-  const localCountsRef = useRef(localCounts);
-  localCountsRef.current = localCounts;
-  useEffect(() => {
-    const pending = admitted.gate.pending;
-    const pageRows = props.messages.filter((m) => pending.has(m.id));
-    const nowMs = Date.now();
-    // A row whose root read has run out of time no longer holds the read back.
-    const roots = pageCountRoots(pageRows, loadedIds, counts.requested, (row) => {
-      const since = pending.get(row.id) ?? nowMs;
-      return awaitsRootHydration(row, loadedIds) && nowMs - since < PAGE_HYDRATION_WAIT_MS;
-    });
-    if (roots.length === 0) return;
-    void counts
-      .request(roots, (rootId) => localCountsRef.current.get(rootId) ?? 0)
-      ?.then(() => setCountsVersion((v) => v + 1));
-  }, [admitted, props.messages, loadedIds, counts]);
-  /** A thread's reply count; null when unknown (a counts read that failed or timed out). */
-  const countOf = (rootId: string): number | null =>
-    threadReplyCount({
-      rootLoaded: loadedIds.has(rootId),
-      local: localCounts.get(rootId) ?? 0,
-      entry: counts.get(rootId),
-    });
-  const memberOf = (message: ThreadMessage): ThreadMembership | null =>
-    renderedMembership(message.id, frozen, known);
   // Opened from an Activity mention: once the first page is on screen (not the
   // skeleton, so the row can be revealed), jump to that message through the
   // same path (older pages load via ensureLoaded; a miss toasts and the chat
@@ -5006,7 +4456,7 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
   const gatedIndex = useMemo(() => parentIndexOf(onScreen), [onScreen]);
   // L3: thread replies never show in the main chat; its list, unread line,
   // Seen and Read by read the top-level messages only.
-  const shownMessages = useMemo(() => mainChatMessages(onScreen), [onScreen]);
+  const shownMessages = onScreen;
   // A bell task row: once the first page is on screen, the sheet opens on
   // that item (once per link; the caller then drops it).
   const initialTaskId = props.initialTaskId ?? null;
@@ -5130,24 +4580,6 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
         : frozenUnread !== null
           ? frozenUnread.value
           : computedUnread;
-  // L6b open rule (B), decided once as the first page paints: unread
-  // top-level messages open at the "New" line (as today); else unread threads
-  // (known before this paint) open straight onto the Threads sheet; else the
-  // chat opens as today. Never holds the paint.
-  useEffect(() => {
-    if (channelId === undefined || bodyLoading || paintedRef.current === channelId) return;
-    paintedRef.current = channelId;
-    const early = earlyThreadsRef.current;
-    const target = chatOpenTarget({
-      unreadTopLevel: unread != null && (unread.kind === 'beyond' || unread.count > 0) ? 1 : 0,
-      threads: early !== null && early.channelId === channelId ? early.rows : null,
-      painted: false,
-    });
-    earlyThreadsRef.current = null;
-    if (target === 'threads' && initialMessageId === null) setThreadsOpen(true);
-    // Once per chat open, at the first paint.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [channelId, bodyLoading]);
   // Pill tap: a loaded run jumps through the jump path; a run above the
   // loaded pages first pages back to the cursor message (5s bound), then jumps.
   // A miss leaves the pill as it is and shows nothing else.
@@ -5210,14 +4642,8 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
     return () => clearTimeout(handle);
   }, [admitted, props.messages, parentIndex, loadedIds]);
 
-  // Selection, jumps and the forward source read the list that is on screen
-  // (and the open thread view's own rows).
-  const selectable = useMemo(() => {
-    if (viewMessages.length === 0) return shownMessages;
-    const shown = new Set(shownMessages.map((m) => m.id));
-    const extra = viewMessages.filter((m) => !shown.has(m.id));
-    return extra.length > 0 ? [...shownMessages, ...extra] : shownMessages;
-  }, [shownMessages, viewMessages]);
+  // Selection, jumps and the forward source read the list that is on screen.
+  const selectable = shownMessages;
   useEffect(() => {
     setSelected((prev) => {
       const next = pruneThreadSelection(prev, selectable);
@@ -5267,266 +4693,29 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
       onOpenCard: jumpTo,
     });
   };
-  /**
-   * Open a card's thread (tap, swipe, Reply, "N replies", a chip): a loaded
-   * root paints the view at once (placeholders until the first page); only
-   * an unknown root waits for its read, and a root not found toasts. A newer
-   * open supersedes an older one (no gate). From a gesture the view mounts in
-   * that event (flushSync) so the composer's focus raises the iPhone keyboard.
-   * 12 Nov 2026: `focus` is true on touch only for an explicit Reply (the
-   * sheet's Reply tile, swipe right); every other path opens with the
-   * keyboard down (false, or finePointer: a laptop has no keyboard to raise).
-   */
-  const openThread = (rootId: string, focus = false, gesture = false): void => {
-    let opening: Promise<boolean> = Promise.resolve(false);
-    const start = (): void => {
-      setViewFocus(focus);
-      setEditing(null);
-      setViewReply(null);
-      opening = threadView.open(rootId, props.messages);
-    };
-    if (gesture) flushSync(start);
-    else start();
-    if (gesture && focus) viewComposerInputRef.current?.focus({ preventScroll: true });
-    void opening
-      .catch(() => false)
-      .then((opened) => {
-        // false only when the root is not found: today's toast, nothing moves.
-        if (opened) dismissHoldTip(props.currentUserId ?? '');
-        else toast.show({ title: THREAD_OPEN_FAILED_TOAST });
-      });
-  };
-  const closeThread = (): void => {
-    if (selecting) cancelSelection();
-    setEditing(null);
-    setViewReply(null);
-    threadView.close();
-  };
   // Each layer is one history step (lib/chat/use-history-step): back closes
-  // only that layer through its own close (the thread view through its Close,
-  // so the fade runs) and stays in the chat; its own close pops the step.
-  // rootRef: the chat pane (the push's "behind"); the thread view is its sibling.
+  // only that layer and stays in the chat; its own close pops the step.
   const rootRef = useRef<HTMLDivElement>(null);
-  const shellRef = useRef<HTMLDivElement>(null);
-  // One chat open = one tip show (GOAL 6): a key per mount and chat.
-  const [tipOpenSeq] = useState(nextTipOpenSeq);
-  useHistoryStep(view !== null, HISTORY_STEP_KEYS.threadView, () => {
-    const close = shellRef.current?.querySelector<HTMLButtonElement>('[data-thread-view-close]');
-    if (close !== null && close !== undefined) close.click();
-    else closeThread();
-  });
+  // The reply tip goes 3 days after sign-up (7 Dec 2026).
+  const joinedAt = useOptionalSession()?.session?.user.created_at ?? null;
   useHistoryStep(contactOpen, HISTORY_STEP_KEYS.contact, () => setContactOpen(false));
   useHistoryStep(readInfoOpen && readBy !== null, HISTORY_STEP_KEYS.readInfo, () =>
     setReadInfoOpen(false),
   );
-  const threadPostOf = (rootId: string): PostRefPost | null => {
-    const root = known.get(rootId);
-    const postId =
-      root !== undefined
-        ? root.sharedPostIds[0]
-        : actionable.find((m) => m.threadRootId === rootId)?.rootPostIds?.[0];
-    return postId !== undefined ? (postRef(postId) ?? null) : null;
-  };
-  openThreadRef.current = openThread;
-  // L3: each loaded root's replies row (one pass over the loaded rows; the
-  // unread dot from the threads-for-me read). No call per row.
-  const repliesInfo = useMemo(
-    () =>
-      repliesInfoByRoot(
-        actionable,
-        (rootId) => myThreads?.some((t) => t.rootId === rootId && t.unread) === true,
-      ),
-    [actionable, myThreads],
-  );
-  const profileNameFor = (userId: string | null): string =>
-    userId === null
-      ? 'Member'
-      : userId === props.currentUserId
-        ? (props.profiles.get(userId)?.displayName ?? 'You')
-        : (props.profiles.get(userId)?.displayName ?? 'Member');
-  const repliesFor = (message: ThreadMessage): RepliesRowData | null => {
-    const info = repliesInfo.get(message.id);
-    if (info === undefined || info.count === 0) return null;
-    return {
-      label: repliesLabel(info.count),
-      repliers: info.repliers.map((id) => {
-        const src = props.profiles.get(id)?.avatarUrl;
-        return { id, name: profileNameFor(id), ...(src != null ? { src } : {}) };
-      }),
-      // The same loaded rows as the count: it moves with every reply, no read.
-      time: info.last !== null ? rowWhen(info.last.time) : '',
-      unread: info.unread,
-      onOpen: () => openThread(message.id, finePointer, true),
-    };
-  };
-  // L4/L7: the thread screen's "New" line, decided once as the thread opens
-  // (from the threads-for-me flag and this device's read point), then the
-  // thread is marked read to its newest reply (chat_thread_read_set).
-  const [viewNewLine, setViewNewLine] = useState<{ rootId: string; firstId: string | null } | null>(
-    null,
-  );
-  const viewRootKey = view?.rootId ?? null;
-  const viewReplies = viewParts?.replies;
-  useEffect(() => {
-    if (viewRootKey === null || viewReplies === undefined || channelId === undefined) return;
-    if (viewNewLine?.rootId !== viewRootKey) {
-      const unread = myThreads?.some((t) => t.rootId === viewRootKey && t.unread) === true;
-      setViewNewLine({
-        rootId: viewRootKey,
-        firstId: firstUnreadReply(viewReplies, { unread, readAt: localThreadReadAt(viewRootKey) }),
-      });
-    }
-    const newest = viewReplies[viewReplies.length - 1];
-    if (newest === undefined || newest.state !== 'sent') return;
-    rememberThreadRead(viewRootKey, newest.time);
-    setThreadsForMe((prev) =>
-      prev !== null ? { ...prev, rows: withThreadRead(prev.rows, viewRootKey) } : prev,
-    );
-    void setThreadRead({
-      client: supabase,
-      channelId,
-      rootId: viewRootKey,
-      messageId: newest.id,
-      traceId: generateTraceId(),
-    }).then((result) => {
-      if (!result.ok) logger.warn('chat: thread read set failed', { error: result.message });
-    });
-    // The newest reply id is the trigger: reading to the bottom marks it read.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [viewRootKey, viewReplies?.[viewReplies.length - 1]?.id, channelId]);
-  const viewUnread: FirstUnread | null =
-    viewNewLine !== null && viewNewLine.rootId === viewRootKey && viewNewLine.firstId !== null
-      ? {
-          kind: 'loaded',
-          firstId: viewNewLine.firstId,
-          count: (viewReplies ?? []).filter(
-            (m, i, all) => i >= all.findIndex((r) => r.id === viewNewLine.firstId) && !m.mine,
-          ).length,
-        }
-      : null;
-  // L13: a jump (deep link, search, Activity) to a thread reply opens its
-  // thread with that reply highlighted; the main chat never holds replies.
-  const jumpTarget = jumpRequest !== null ? known.get(jumpRequest.id) : undefined;
-  const jumpIsReply = jumpTarget !== undefined && !isTopLevel(jumpTarget);
-  // Search inside the chat (13 Nov 2026, as comments): a hit in a reply stays
-  // in the chat; the walk lands on its root and the reply shows alone under the
-  // root's replies row. A tap on it opens the thread there.
-  const peekJump =
-    jumpIsReply && searching && jumpRequest !== null && chatSearch.currentId === jumpRequest.id;
-  const peekRootId = peekJump ? threadRootOf(jumpTarget) : null;
-  const mainJump =
-    peekRootId !== null && jumpRequest !== null
-      ? { id: peekRootId, seq: jumpRequest.seq, quiet: true }
-      : jumpIsReply
-        ? null
-        : jumpRequest;
-  const [viewJump, setViewJump] = useState<{ id: string; seq: number } | null>(null);
-  const searchPeek =
-    peekRootId !== null && jumpTarget !== undefined && jumpRequest !== null
-      ? {
-          rootId: peekRootId,
-          message: jumpTarget,
-          onOpen: () => {
-            openThread(peekRootId);
-            setViewJump({ id: jumpTarget.id, seq: jumpRequest.seq });
-          },
-        }
-      : null;
-  const routedJumpRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (jumpRequest === null || jumpTarget === undefined || !jumpIsReply || peekJump) return;
-    if (routedJumpRef.current === jumpRequest.seq) return;
-    routedJumpRef.current = jumpRequest.seq;
-    openThread(threadRootOf(jumpTarget));
-    setViewJump({ id: jumpTarget.id, seq: jumpRequest.seq });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jumpRequest, jumpIsReply, peekJump]);
-  // L3: a Talk about (a post's card) opens that card's thread, never a quote bar.
+  // A jump (deep link, search, Activity) lands on its message in the chat:
+  // every reply is in the chat (7 Dec 2026).
+  const mainJump = jumpRequest;
+  // Talk about (a post's card): Reply on the card message (its quote above the box).
   useEffect(() => {
     if (aboutDraft === null) return;
     setAboutDraft(null);
-    openThread(aboutDraft.cardMessageId, finePointer);
+    const card = known.get(aboutDraft.cardMessageId);
+    if (card !== undefined) startReply(card, finePointer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aboutDraft]);
-  const mainThreads: ThreadBodyThreads = {
-    memberOf,
-    countOf,
-    postOf: threadPostOf,
-    onOpen: openThread,
-  };
-  // The open thread: its root, then its replies oldest first (the chat's loaded
-  // rows win over the view's own copies, so live arrivals and own sends show).
-  const viewRoot = viewParts?.root;
-  // A thread on any card (post, brief, plan, plan item) takes the card's
-  // title from the caches the device already holds (no read here: the root's
-  // own card read fills them); "Thread" until then and for a root with no
-  // card. The chat's name is always the second line.
-  const viewPostTitle = (id: string): string | null => postRef(id)?.title ?? null;
-  const cardTitles = heldCardTitles(viewPostTitle, briefCards, statusPlanCards);
-  const viewTitle = threadTitleOf(viewRoot, cardTitles);
-  /** A thread list row's card title (the same rule as the view's title), or null. */
-  const threadCardTitle = (root: ThreadMessage): string | null => {
-    const title = threadTitleOf(root, cardTitles);
-    return title === THREAD_TITLE ? null : title;
-  };
-  const viewSubtitle = props.title;
-  // The view's count: the chat's own when it has the root loaded (or the
-  // counts read's), else the view's rows once it has read them all.
-  const viewCount = ((): number | null => {
-    if (view === null || viewParts === null) return null;
-    if (loadedIds.has(view.rootId)) return countOf(view.rootId);
-    // Every reply read: the view counts them itself.
-    if (!view.hasMore) return localReplyCounts(viewParts.replies).get(view.rootId) ?? 0;
-    return countOf(view.rootId);
-  })();
-  const viewThreads: ThreadBodyThreads | undefined =
-    view !== null
-      ? {
-          // L3: no rail, chips or inline replies any more (post cards too).
-          memberOf: () => null,
-          countOf: () => viewCount,
-          postOf: threadPostOf,
-          onOpen: openThread,
-          viewRootId: view.rootId,
-          onFocusReply: () => focusComposerInput(viewComposerInputRef.current),
-        }
-      : undefined;
-  /** Swipe or menu Reply inside the view: the reply bar names that member. */
-  // L3: inside a thread, Reply just focuses the composer (no nested threads).
-  const viewHandleReply = (): void => {
-    focusComposerInput(viewComposerInputRef.current);
-  };
-  /** A send from the view replies to the root (or the member its reply bar names). */
-  const viewSend: ComposerSend = (text, attachments, sharedPostIds, reply, sharedBriefIds) => {
-    if (viewRoot === undefined) return;
-    // L3: every thread reply records reply_to_message_id = the root (no
-    // nested threads); the server trigger keeps thread_root_message_id.
-    void reply;
-    const quote = {
-      id: viewRoot.id,
-      authorUserId: viewRoot.senderUserId,
-      preview: replyPreview(viewRoot),
-    };
-    props.onSend(text, attachments, sharedPostIds, withThreadRoot(quote, viewRoot), sharedBriefIds);
-  };
-  // A reaction in the view also lands on the view's own copy of a row the chat has not loaded.
-  const onToggleReaction = props.onToggleReaction;
-  const viewToggleReaction =
-    onToggleReaction !== undefined
-      ? (messageId: string, emoji: string, currentlyMine: boolean): void => {
-          onToggleReaction(messageId, emoji, currentlyMine);
-          threadView.update((rows) =>
-            applyReactionOp(rows, {
-              messageId,
-              emoji,
-              op: currentlyMine ? 'remove' : 'add',
-              mine: true,
-            }),
-          );
-        }
-      : undefined;
-  // The composer's send: always top level (L3). A one-post share (paperclip
-  // or pasted link) still waits for its card; a several-post share clears it.
+  // The composer's send (7 Dec 2026, WhatsApp): a quote above the box makes
+  // it a reply to that message. A one-post share (paperclip or pasted link)
+  // still waits for its card; a several-post share clears it.
   const composerSend: ComposerSend = (
     text,
     attachments,
@@ -5541,10 +4730,8 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
       cardWait.clear();
       setAboutDraft(null);
     }
-    // L3: the main chat never sends a quote reply (Reply opens the thread); a
-    // stored draft quote from before is dropped, so a send stays top level.
-    void reply;
-    const rooted = null;
+    const rooted = reply;
+    if (reply !== null) setReplyDraft(null);
     // Reply privately's quote rides as the sixth argument only when attached.
     if (privateReply !== undefined) {
       props.onSend(text, attachments, sharedPostIds, rooted, sharedBriefIds, privateReply);
@@ -5568,8 +4755,6 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
     ? deleteSelectionBlock(selected, selectable, serverNow(), notes)
     : null;
   const stripSlot = threadStripSlot({ chatPage, selecting });
-  // L5 (4): "N threads" + dot after the strip's items while a thread is unread.
-  const threadsStrip = myThreads !== null ? threadsStripLabel(myThreads) : null;
   // The status ticker: the workspace's shared plans current today on its
   // clock (every chat, shared here or not), then the bar.
   const statusOpenPlans = currentSharedPlans(
@@ -5640,35 +4825,23 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
           // a failed chunk's ids stay selected for another try.
           const ids = [...selected];
           const result = await onDeleteMessages(ids);
-          if (result.ok) {
-            threadView.update((rows) => markMessagesDeleted(rows, ids));
-            exitSelection();
-          }
+          if (result.ok) exitSelection();
           return result;
         }}
       />
     ) : null;
-  /**
-   * What both composers share. Only the surface on top (`active`) edits: an
-   * edit started in the thread view runs in its composer, never the chat's.
-   */
-  const composerShared = (active: boolean): Omit<ComposerProps, 'onSend'> => ({
+  /** The composer's shared parts. */
+  const composerShared = (): Omit<ComposerProps, 'onSend'> => ({
     disabled: !props.canSend,
     channelHasClient: props.channelHasClient ?? null,
     viewerUserId: props.currentUserId,
     ...(canAttach ? { uploadFile } : {}),
-    ...(active && editing !== null && onEditMessage !== undefined
+    ...(editing !== null && onEditMessage !== undefined
       ? {
           editing,
           onEdit: async (text: string) => {
             const result = await onEditMessage(editing.messageId, text);
-            if (result.ok) {
-              const editedAt = new Date(serverNow()).toISOString();
-              threadView.update((rows) =>
-                applyEdit(rows, { messageId: editing.messageId, body: text, editedAt }),
-              );
-              setEditing(null);
-            }
+            if (result.ok) setEditing(null);
             return result;
           },
         }
@@ -5713,41 +4886,22 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
           onReplyPrivatelyProp(message.senderUserId, quote);
         }
       : undefined;
-  // L11: Mark unread. A main-chat message moves my chat cursor to just
-  // before it (chat_mark_unread; the chat turns unread with its count in the
-  // chat list) and my "New" line moves above it; reading on does not move the
-  // cursor forward again until the chat is left. A thread reply moves the
-  // thread's read point (chat_thread_mark_unread). Private to me, from the
-  // database, so every device follows.
+  // L11: Mark unread. A message (replies included, 7 Dec 2026) moves my chat
+  // cursor to just before it (chat_mark_unread; the chat turns unread with its
+  // count in the chat list) and my "New" line moves above it; reading on does
+  // not move the cursor forward again until the chat is left. Private to me,
+  // from the database, so every device follows.
   const markUnread = (message: ThreadMessage): void => {
     if (channelId === undefined) return;
-    const traceId = generateTraceId();
-    if (isTopLevel(message)) {
-      setMarkedUnread({ channelId, firstId: message.id });
-      void markChatUnread({ client: supabase, channelId, messageId: message.id, traceId }).then(
-        (result) => {
-          if (!result.ok) {
-            logger.warn('chat: mark unread failed', { error: result.message });
-            toast.show({ title: errorText('mark this unread', null) });
-          }
-        },
-      );
-      return;
-    }
-    const rootId = threadRootOf(message);
-    rememberThreadRead(rootId, message.time - 1, true);
-    setThreadsForMe((prev) =>
-      prev !== null ? { ...prev, rows: withThreadUnread(prev.rows, rootId) } : prev,
-    );
-    void markThreadUnread({
+    setMarkedUnread({ channelId, firstId: message.id });
+    void markChatUnread({
       client: supabase,
       channelId,
-      rootId,
       messageId: message.id,
-      traceId,
+      traceId: generateTraceId(),
     }).then((result) => {
       if (!result.ok) {
-        logger.warn('chat: thread mark unread failed', { error: result.message });
+        logger.warn('chat: mark unread failed', { error: result.message });
         toast.show({ title: errorText('mark this unread', null) });
       }
     });
@@ -5950,13 +5104,6 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
           }}
           briefRoute={briefRoute}
           locationKey={props.locationKey}
-          {...(threadsStrip !== null
-            ? {
-                trailing: (
-                  <ThreadsStripItem label={threadsStrip} onOpen={() => setThreadsOpen(true)} />
-                ),
-              }
-            : {})}
         />
       ) : null}
       <SearchWordsContext.Provider value={headerWords}>
@@ -5965,26 +5112,22 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
             <ThreadBody
               {...bodyActions}
               jumpRequest={mainJump}
-              searchPeek={searchPeek}
               {...(props.onEnsureLoaded !== undefined
                 ? { onEnsureLoaded: props.onEnsureLoaded }
                 : {})}
               messages={shownMessages}
-              repliesFor={repliesFor}
               chipFor={chipFor}
               onTalkAbout={talkAbout}
-              // 12 Nov 2026: Talk about opens the card's thread with the keyboard
-              // down on touch; a laptop keeps the cursor in a box.
+              // Talk about quotes the card above the box; the keyboard stays
+              // down on touch, a laptop keeps the cursor in the box.
               onTalkAboutFocus={() => {
                 if (finePointer) focusComposerInput(composerInputRef.current);
               }}
-              threads={mainThreads}
               loading={bodyLoading}
               {...(channelId !== undefined ? { olderKey: channelOlderKey(channelId) } : {})}
               {...(props.loadFailed !== undefined ? { loadFailed: props.loadFailed } : {})}
               {...(props.onRetryLoad !== undefined ? { onRetryLoad: props.onRetryLoad } : {})}
               onReply={handleReply}
-              onOpenThread={handleTapOpen}
               // An older page held for its task lines is still loading: the page
               // anchor holds until its rows and lines paint together.
               {...(props.loadingOlder !== undefined || olderPageHeld
@@ -6032,20 +5175,17 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
         />
       ) : null}
       <TypingIndicator ids={props.typingUserIds} profiles={props.profiles} />
-      {view === null &&
-      selectionBar === null &&
-      !searching &&
-      (props.currentUserId ?? '') !== '' ? (
+      {selectionBar === null && !searching && (props.currentUserId ?? '') !== '' ? (
         <ThreadHoldTip
           userId={props.currentUserId ?? ''}
           layout={layout}
           empty={props.messages.length === 0}
-          openKey={`${channelId ?? ''}:${tipOpenSeq}`}
+          joinedAt={joinedAt}
         />
       ) : null}
-      {view === null && selectionBar !== null ? (
+      {selectionBar !== null ? (
         selectionBar
-      ) : view === null && searching ? (
+      ) : searching ? (
         <ChatSearchSteps search={chatSearch} />
       ) : (
         <Composer
@@ -6053,11 +5193,11 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
           channelId={channelId}
           expandTitle={props.title}
           inputRef={composerInputRef}
-          focusOnMount={finePointer && view === null}
+          focusOnMount={finePointer}
           onSend={composerSend}
           onTyping={props.onTyping}
           onCancelReply={() => setReplyDraft(null)}
-          // L3: no quote strip in the main chat; Reply opens the thread.
+          {...(replyDraft !== null ? { reply: replyDraft } : {})}
           {...(notes ? { placeholder: NOTES_PLACEHOLDER } : {})}
           {...(notes ? { notes: true } : {})}
           onCancelAbout={() => setAboutDraft(null)}
@@ -6077,7 +5217,7 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
                   ]),
               }
             : {})}
-          {...composerShared(view === null)}
+          {...composerShared()}
         />
       )}
       {canOpenContact && props.channelId !== undefined ? (
@@ -6190,82 +5330,8 @@ function MessageThreadView(props: MessageThreadViewProps): ReactElement {
           />
         </SearchWordsContext.Provider>
       ) : null}
-      {myThreads !== null ? (
-        <ThreadsSheet
-          open={threadsOpen && !selecting}
-          onClose={() => setThreadsOpen(false)}
-          threads={myThreads}
-          loaded={known}
-          currentUserId={props.currentUserId ?? ''}
-          nameOf={profileNameFor}
-          cardTitleOf={threadCardTitle}
-          photoOf={(userId) =>
-            userId !== null ? (props.profiles.get(userId)?.avatarUrl ?? undefined) : undefined
-          }
-          onOpenThread={(rootId) => {
-            setThreadsOpen(false);
-            openThread(rootId, finePointer, true);
-          }}
-        />
-      ) : null}
       <PaintLogOverlay />
     </div>
   );
-  return (
-    <div ref={shellRef} className="relative h-full">
-      {pane}
-      {view !== null && viewParts !== null && viewThreads !== undefined ? (
-        <ThreadViewTitled
-          key={`thread:${view.rootId}`}
-          subtitle={viewSubtitle}
-          selecting={selecting}
-          onClosed={closeThread}
-          behindRef={rootRef}
-        >
-          <ReactorLoadContext.Provider value={reactorLoad}>
-            <ThreadBody
-              {...bodyActions}
-              {...(viewToggleReaction !== undefined
-                ? { onToggleReaction: viewToggleReaction }
-                : {})}
-              jumpRequest={viewJump !== null && viewJump.id !== view.rootId ? viewJump : null}
-              messages={viewMessages}
-              chipFor={chipFor}
-              threads={viewThreads}
-              loading={false}
-              onReply={viewHandleReply}
-              reading={{ unread: viewUnread, seen: null, readBy: null }}
-              hideQuotes
-              loadingOlder={threadView.loadingOlder}
-              hasMore={view.hasMore}
-              onLoadOlder={threadView.loadOlder}
-              olderKey={threadOlderKey(view.rootId)}
-              loadOlderRow
-              openAtTop
-            />
-          </ReactorLoadContext.Provider>
-          <ThreadViewFill
-            // The replies still to land: the known count less the rows already shown.
-            count={viewCount === null ? null : Math.max(0, viewCount - viewParts.replies.length)}
-            loading={view.loading === true}
-            failed={view.failed === true}
-            onRetry={threadView.retry}
-          />
-          {selectionBar ?? (
-            <Composer
-              key={`thread:${view.rootId}`}
-              expandTitle={viewTitle}
-              inputRef={viewComposerInputRef}
-              focusOnMount={finePointer}
-              focusForReply={viewFocus}
-              onSend={viewSend}
-              placeholder={THREAD_REPLY_PLACEHOLDER}
-              onCancelReply={() => setViewReply(null)}
-              {...composerShared(true)}
-            />
-          )}
-        </ThreadViewTitled>
-      ) : null}
-    </div>
-  );
+  return <div className="relative h-full">{pane}</div>;
 }

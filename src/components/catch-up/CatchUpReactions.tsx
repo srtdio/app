@@ -22,7 +22,7 @@ import { useReactions, type ReactionsApi } from '@/lib/reactions/use-reactions';
 
 /** Where a card's rows keep their reactions. Pure. */
 export function reactionKindOf(kind: CatchUpItemKind): ReactionKind {
-  if (kind === 'chat-main' || kind === 'chat-thread') return 'chat';
+  if (kind === 'chat-main') return 'chat';
   if (kind === 'plan-item' || kind === 'idea') return 'plan-comment';
   return 'comment';
 }

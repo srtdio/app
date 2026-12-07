@@ -426,20 +426,20 @@ async function swipeRow(
   await target.dispatchEvent('pointerup', ev(x0 + sign * 100));
 }
 
-/** L14: swipe right opens the message's thread; its composer reads "Reply". */
-const threadComposerArea = (page: Page): Locator =>
-  page.locator('[data-thread-view] form textarea').first();
+/** 7 Dec 2026 (WhatsApp replies): swipe right quotes the message above the chat's box. */
+const quoteStrip = (page: Page): Locator => page.getByRole('button', { name: 'Cancel reply' });
 
 test.describe('swipe both ways on a chat row', () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) >= 768, 'touch only: a mouse never swipes');
 
-  test('own message: swipe right opens its thread', async ({ page }) => {
+  test('own message: swipe right quotes it above the box (no thread)', async ({ page }) => {
     const network = await installHarnessNetwork(page);
     seedFreshOwnMessage(network);
     await openDm(page, row(page, FRESH_OWN_ID));
 
     await swipeRow(page, row(page, FRESH_OWN_ID).locator('[data-bubble]').first(), 'right');
-    await expect(threadComposerArea(page)).toHaveAttribute('placeholder', 'Reply');
+    await expect(quoteStrip(page)).toBeVisible();
+    await expect(page.locator('[data-thread-view]')).toHaveCount(0);
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(page.getByTestId('delete-sheet')).toHaveCount(0);
     expect(network.blocked).toEqual([]);
@@ -501,12 +501,13 @@ test.describe('swipe both ways on a chat row', () => {
     await expect(undoStrip(page, 'Deleted for you')).toBeVisible();
   });
 
-  test("someone else's message: swipe right opens its thread", async ({ page }) => {
+  test("someone else's message: swipe right quotes it above the box", async ({ page }) => {
     const network = await installHarnessNetwork(page);
     const peer = newestPeerRow(network);
     await openDm(page, row(page, peer.id));
     await swipeRow(page, row(page, peer.id).locator('[data-bubble]').first(), 'right');
-    await expect(threadComposerArea(page)).toHaveAttribute('placeholder', 'Reply');
+    await expect(page.getByRole('button', { name: 'Cancel reply' })).toBeVisible();
+    await expect(page.locator('[data-thread-view]')).toHaveCount(0);
     await expect(page.getByTestId('delete-sheet')).toHaveCount(0);
   });
 

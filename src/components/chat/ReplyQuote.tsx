@@ -194,7 +194,9 @@ function quoteLines(
             // (one, truncated, for a Reply privately quote).
             label ? 'flex min-w-0' : oneLine ? 'truncate' : 'line-clamp-2 [overflow-wrap:anywhere]',
             inBubble !== undefined ? sized(QUOTE_TEXT_TYPE, inBubble) : 'text-sm',
-            deleted ? 'italic text-fg-3' : 'text-fg-2',
+            // The italic's last letter leans past the box: 4 more on the right
+            // so "deleted" is never cut (7 Dec 2026).
+            deleted ? 'italic text-fg-3 pr-1' : 'text-fg-2',
           )}
         >
           {label && media !== null ? mediaLine(media.summary) : preview}

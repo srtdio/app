@@ -30,9 +30,6 @@ import {
 } from '@/components/chat/MessageActionMenu';
 import { RepliesRow } from '@/components/chat/ThreadRail';
 import { UnreadDivider } from '@/components/chat/ReadingLayer';
-import { threadsRows, THREADS_EMPTY } from '@/components/chat/ThreadsSheet';
-import { THREAD_TITLE } from '@/lib/chat/thread-rail';
-import { ThreadsStripItem } from '@/components/chat/StatusTicker';
 import { avatarShapeClass } from '@/components/ui/Avatar';
 import { PresignCache } from '@/lib/asset-presign';
 import type { ChatProfile } from '@/lib/chat-reads';
@@ -195,75 +192,6 @@ describe('L3: the replies row', () => {
   });
 });
 
-describe('L4: the thread screen', () => {
-  it('composer hint "Reply", no Also send to chat, every thread titled by threadTitleOf over the chat name', () => {
-    const src = read('../MessageThread.tsx') + read('../MessageBubble.tsx');
-    expect(src).toContain("const THREAD_REPLY_PLACEHOLDER = 'Reply';");
-    expect(src).not.toContain('Also send to chat');
-    expect(src).toContain('const viewTitle = threadTitleOf(viewRoot, cardTitles);');
-    // The chat's name is the second line of every thread (card threads too).
-    expect(src).toContain('const viewSubtitle = props.title;');
-    expect(src).not.toContain("viewPost?.title ?? 'Thread'");
-    expect(read('../ThreadView.tsx')).toContain('data-thread-view-subtitle');
-  });
-
-  it('the thread title reads only held caches: no await or read on the open path', () => {
-    const src = read('../MessageThread.tsx');
-    const start = src.indexOf('export function heldCardTitles(');
-    const block = src.slice(start, src.indexOf('function ThreadViewTitled(', start));
-    expect(start).toBeGreaterThan(-1);
-    expect(block).not.toMatch(/await|\.request\(|fetch|callRpc|\.from\(/);
-  });
-});
-
-describe('L6: the Threads sheet rows', () => {
-  it('unread first, then read; root sender, the root first line and "N replies"', () => {
-    const root = msg({ id: 'root', body: 'Can we tighten the hook?' });
-    const rows = threadsRows({
-      threads: [
-        {
-          rootId: 'old',
-          replyCount: 1,
-          lastReplyAt: '2026-11-08T11:00:00Z',
-          lastReplyId: 'x',
-          lastReplySender: 'leo',
-          lastReplyBody: 'ok',
-          unread: false,
-        },
-        {
-          rootId: 'root',
-          replyCount: 3,
-          lastReplyAt: '2026-11-08T10:00:00Z',
-          lastReplyId: 'y',
-          lastReplySender: 'leo',
-          lastReplyBody: 'Done',
-          unread: true,
-        },
-      ],
-      rootOf: (id) => (id === 'root' ? root : undefined),
-      nameOf: (id) => PROFILES.get(id ?? '')?.displayName ?? 'Member',
-      photoOf: () => undefined,
-      now: new Date('2026-11-08T12:00:00Z'),
-    });
-    expect(rows.map((r) => r.rootId)).toEqual(['root', 'old']);
-    expect(rows[0]).toMatchObject({
-      name: 'Leo Park',
-      preview: 'Can we tighten the hook?',
-      tag: '3 replies',
-      unread: true,
-    });
-    expect(THREADS_EMPTY).toBe('Threads show up here.');
-  });
-
-  it('the strip item: "N threads" with its dot', () => {
-    const html = renderToStaticMarkup(
-      createElement(ThreadsStripItem, { label: '2 threads', onOpen: () => {} }),
-    );
-    expect(html).toContain('2 threads');
-    expect(html).toContain('data-threads-dot');
-  });
-});
-
 describe('L7: the New line', () => {
   it('a thick ink rule and an ink "New" pill', () => {
     const html = renderToStaticMarkup(createElement(UnreadDivider, { count: 3 }));
@@ -377,87 +305,25 @@ describe('L13: Copy link', () => {
     expect(chatMessageHref('c1', 'm1')).toBe('/chat?channel=c1&message=m1');
   });
 
-  it('a jump to a thread reply opens its thread with the reply highlighted', () => {
-    const src = read('../MessageThread.tsx') + read('../MessageBubble.tsx');
-    // Outside a chat search (13 Nov 2026: a search hit in a reply shows under its root instead).
-    expect(src).toMatch(/: jumpIsReply\s+\? null\s+: jumpRequest;/);
-    expect(src).toContain('openThread(threadRootOf(jumpTarget));');
+  it('a jump lands on its message in the chat (7 Dec 2026: every reply is in the chat)', () => {
+    const src = read('../MessageThread.tsx');
+    expect(src).toContain('const mainJump = jumpRequest;');
+    expect(src).not.toContain('openThread(');
   });
 });
 
-describe('L11 / L14 wiring', () => {
-  it('Reply (sheet, swipe right, right-click) opens the thread with its composer focused', () => {
+describe('L11 / L14 wiring (7 Dec 2026, WhatsApp replies)', () => {
+  it('Reply (sheet, swipe right, right-click) quotes the message above the box', () => {
     const src = read('../MessageThread.tsx') + read('../MessageBubble.tsx');
-    expect(src).toContain('openThreadRef.current(threadRootOf(message), true, true);');
+    expect(src).toContain(
+      'const handleReply = (message: ThreadMessage): void => startReply(message);',
+    );
     expect(src).toContain('const onSwipeReply = useStableCallback(props.onReply);');
   });
 
-  it('12 Nov 2026: a plain tap, the replies row and the Threads sheet open with the keyboard down on touch', () => {
+  it('Mark unread on any message (replies too) moves the chat cursor', () => {
     const src = read('../MessageThread.tsx');
-    expect(src).toContain('openThreadRef.current(threadRootOf(message), finePointer, true);');
-    expect(src).toContain('onOpen: () => openThread(message.id, finePointer, true),');
-    expect(src).toContain('openThread(rootId, finePointer, true);');
-    expect(src).not.toContain('openThread(message.id, true, true)');
-    expect(src).not.toContain('openThread(rootId, true, true)');
-  });
-
-  it('Mark unread routes main-chat messages and thread replies to their procs', () => {
-    const src = read('../MessageThread.tsx') + read('../MessageBubble.tsx');
-    expect(src).toContain(
-      'markChatUnread({ client: supabase, channelId, messageId: message.id, traceId })',
-    );
-    expect(src).toContain('void markThreadUnread({');
-  });
-});
-
-describe('Threads list: a card root names its row like its thread screen', () => {
-  const thread = {
-    rootId: 'root',
-    replyCount: 1,
-    lastReplyAt: '2026-11-08T11:00:00Z',
-    lastReplyId: 'x',
-    lastReplySender: 'leo',
-    lastReplyBody: 'ok',
-    unread: false,
-  };
-  const base = {
-    threads: [thread],
-    nameOf: (id: string | null) => PROFILES.get(id ?? '')?.displayName ?? 'Member',
-    photoOf: () => undefined,
-    now: new Date('2026-11-08T12:00:00Z'),
-  };
-
-  it('a card root with no text previews the card title, for every card kind', () => {
-    const roots: ThreadMessage[] = [
-      msg({ id: 'root', body: '', sharedPostIds: ['p1'] }),
-      msg({ id: 'root', body: '', sharedBriefIds: ['b1'] }),
-      msg({ id: 'root', body: '', sharedPlanIds: ['pl1'] }),
-      msg({ id: 'root', body: '', sharedPlanItemIds: ['i1'] }),
-    ];
-    for (const root of roots) {
-      const rows = threadsRows({
-        ...base,
-        rootOf: () => root,
-        cardTitleOf: () => 'Pre & Post Diwali',
-      });
-      expect(rows[0]?.preview).toBe('Pre & Post Diwali');
-    }
-  });
-
-  it('a card title not held yet falls back to the card label; a plain root never asks', () => {
-    const plan = msg({ id: 'root', body: '', sharedPlanIds: ['pl1'] });
-    const rows = threadsRows({ ...base, rootOf: () => plan, cardTitleOf: () => null });
-    expect(rows[0]?.preview).toBe('Shared plan');
-    const asked = vi.fn(() => 'never');
-    const plain = msg({ id: 'root', body: 'Hello' });
-    expect(threadsRows({ ...base, rootOf: () => plain, cardTitleOf: asked })[0]?.preview).toBe(
-      'Hello',
-    );
-    expect(asked).not.toHaveBeenCalled();
-  });
-
-  it('a root not known yet is named "Thread"', () => {
-    const rows = threadsRows({ ...base, rootOf: () => undefined });
-    expect(rows[0]?.name).toBe(THREAD_TITLE);
+    expect(src).toContain('void markChatUnread({');
+    expect(src).not.toContain('markThreadUnread');
   });
 });
