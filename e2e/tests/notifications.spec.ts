@@ -130,7 +130,22 @@ test(
         '[data-activity-lead-row], [data-topbar-count], [data-topbar-pulse], [data-topbar-catch-up], [data-topbar-threads]',
       ),
     ).toHaveCount(0);
-    await expect(page.locator('[data-activity-mark-all]')).toHaveCount(0);
+    // Mark all as read (7 Dec 2026): the words on the first day heading, once.
+    await expect(page.locator('[data-activity-mark-all]')).toHaveCount(1);
+    // Measured: the words end on the times' right edge (+-1), the hit is 44
+    // tall, and the heading keeps its own height (the first row does not move).
+    const markAll = await page.locator('[data-activity-mark-all]').boundingBox();
+    const time = await page.locator('[data-list-card-time]').first().boundingBox();
+    const heading = await page.locator('[data-activity-heading]').first().boundingBox();
+    const head = await page.locator('[data-activity-head]').boundingBox();
+    const ink = await page.locator('[data-activity-mark-all]').evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().right;
+    });
+    expect(markAll?.height).toBe(44);
+    expect(Math.abs(ink - ((time?.x ?? 0) + (time?.width ?? 0)))).toBeLessThanOrEqual(1);
+    expect(Math.abs((head?.height ?? 0) - (heading?.height ?? 0))).toBeLessThanOrEqual(1);
     // Snooze is gone: no Snoozed chip.
     await expect(page.getByRole('button', { name: /^Snoozed/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Upcoming', exact: true })).toHaveCount(0);
