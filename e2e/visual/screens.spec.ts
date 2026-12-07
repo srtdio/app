@@ -994,10 +994,15 @@ function seedManyActivityRows(network: HarnessNetwork): void {
   t.inbox_entries = entries;
 }
 
-/** Part 6: the long comment (past 2 lines on any width) and the short one. */
+/**
+ * Part 6: the long comment (past 2 lines on any width) and the short one (one
+ * line down to 320 beside "Leo Martins:" and its tag). The long row is found by
+ * its first words, which stay before the cut on every width.
+ */
 const PREVIEW_LONG =
   'Swap the hero for the morning shot, tighten the second line of the caption so it reads in one breath, move the logo off the bottom edge, and send the carousel back once the colours match the brand sheet we agreed on last week';
-const PREVIEW_SHORT = 'Looks good to me.';
+const PREVIEW_LONG_MARK = 'Swap the hero for';
+const PREVIEW_SHORT = 'Ship it.';
 
 /** Two Activity rows, one post each: a long comment and a short one. */
 function seedPreviewRows(network: HarnessNetwork): void {
@@ -2249,7 +2254,7 @@ const SCREENS: Screen[] = [
     steps: async (page: Page) => {
       await waitFor([page.locator('[data-activity-preview-toggle="more"]')], '… Show more');
       await assertActivityPreviews(page, 'activity-preview-more-cozy', {
-        long: 'morning shot',
+        long: PREVIEW_LONG_MARK,
         short: PREVIEW_SHORT,
       });
     },
@@ -2262,7 +2267,8 @@ const SCREENS: Screen[] = [
     steps: async (page: Page) => {
       await waitFor([page.locator('[data-activity-preview-toggle="more"]')], '… Show more');
       await page
-        .locator('[data-activity-list] [data-list-card]', { hasText: 'morning shot' })
+        .locator('[data-activity-list] [data-list-card]', { hasText: PREVIEW_LONG_MARK })
+        .first()
         .locator('[data-activity-preview-toggle]')
         .click();
       await waitFor([page.locator('[data-activity-preview-toggle="less"]')], 'less');

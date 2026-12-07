@@ -1,7 +1,7 @@
 // Test-only builders for catch-up specs: an inbox row through the feed's own
 // mapEntry, so every spec reads entries the way the screen does.
 
-import type { Database, Json } from '@srtdio/schemas';
+import type { Database } from '@srtdio/schemas';
 import { mapEntry, type ActivityItem } from '@/components/pages/activity/data';
 import { buildCatchUpQueue, type CatchUpItem } from '@/lib/catch-up/queue';
 
@@ -23,7 +23,7 @@ export function inboxRow(over: Partial<InboxEntryRow> = {}): InboxEntryRow {
     snoozed_until: null,
     deleted_at: null,
     email_sent_at: null,
-    payload: {} as Json,
+    payload: {},
     actor_user_id: 'u-actor',
     ...over,
   };
