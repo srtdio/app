@@ -233,10 +233,12 @@ describe('Activity header, order and the Unread zero state', () => {
     expect(document.querySelector('[data-shell="catch-up"]')).toBeNull();
     expect(document.querySelector('[data-list-card-solid]')).toBeNull();
     expect(document.querySelector('[data-topbar-catch-up], [data-topbar-threads]')).toBeNull();
-    expect(document.querySelector('[data-activity-mark-all]')).toBeNull();
+    // Mark all as read (7 Dec 2026): the words on the first heading, not the top bar.
+    expect(document.querySelectorAll('[data-activity-mark-all]')).toHaveLength(1);
+    expect(document.querySelector('[data-test-topbar-sort] [data-activity-mark-all]')).toBeNull();
   });
 
-  it('nothing unread: no Catch up row, no lead slot, no double tick', async () => {
+  it('nothing unread: no Catch up row, no lead slot, no Mark all as read', async () => {
     h.fetchActivityEntries.mockReset().mockResolvedValue({
       ok: true,
       data: [item({ id: 'e1', title: 'Q3 Launch', readAt: new Date().toISOString() })],

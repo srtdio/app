@@ -146,8 +146,9 @@ describe('Activity: the day line and the card with no trailing ⋯', () => {
     expect(page).toContain('<Text as="h2" role="section" data-activity-heading="">');
     expect(page).not.toContain('data-activity-bucket-head');
     expect(page).not.toContain('data-bucket-count');
-    // Catch up lives on each tab (13 Nov 2026): no solid rows, no Mark all button here.
-    expect(page).not.toContain('data-activity-mark-all');
+    // Catch up lives on each tab (13 Nov 2026): no solid rows. Mark all as read
+    // (7 Dec 2026) is the words on the first heading only.
+    expect(page).toContain('data-activity-mark-all');
     expect(page).not.toContain('useActivitySolidRows');
     expect(page).not.toContain('lead={leadRow}');
     expect(page).not.toContain('AvatarStack');

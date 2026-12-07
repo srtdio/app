@@ -216,18 +216,19 @@ describe('Mark all read', () => {
     }
   });
 
-  it('the page makes no inbox_mark_all_read call (catch up moved to the tabs, 13 Nov 2026)', () => {
+  it('the page makes exactly one inbox_mark_all_read call: Mark all as read (7 Dec 2026)', () => {
     const page = readFileSync(
       fileURLToPath(new URL('../NotificationsPage.tsx', import.meta.url)),
       'utf8',
     );
-    // Each tab's row marks only its kind (swipe / hover); Activity marks no whole inbox.
+    // Each tab's row marks only its kind (swipe / hover); Activity's one whole-inbox
+    // mark is the Mark all as read words (7 Dec 2026), whatever the chip.
     expect(page).not.toMatch(/marksWholeInbox|markChipRead/);
-    expect(count(page, 'markAllEntriesRead(supabase, workspaceId, traceId)')).toBe(0);
+    expect(count(page, 'markAllEntriesRead(supabase, workspaceId, traceId)')).toBe(1);
     expect(page).not.toMatch(/markAllPerRow|inbox_mark_read_events|inboxMarkReadEvents/);
   });
 
-  it('the double-tick Mark all read is gone, and so is the Catch up long-press (13 Nov)', () => {
+  it('the double tick and the Catch up long-press stay gone; Mark all as read is the list words (7 Dec)', () => {
     const page = readFileSync(
       fileURLToPath(new URL('../NotificationsPage.tsx', import.meta.url)),
       'utf8',
@@ -235,9 +236,10 @@ describe('Mark all read', () => {
     // No solid rows (13 Nov 2026): catch up lives on each tab.
     expect(page).not.toContain('MARK_ALL_READ_LABEL');
     expect(page).not.toContain('IconTickDouble');
-    expect(page).not.toContain('data-activity-mark-all');
     expect(page).not.toContain('onMarkAllRead');
-    expect(page).not.toContain('markAllTargets(');
+    // 7 Dec 2026: Mark all as read is back as the words on the first heading.
+    expect(page).toContain('data-activity-mark-all');
+    expect(page).toContain('markAllEntriesRead(supabase, workspaceId, traceId)');
     // Moved up from the day line: no link there any more, no count text.
     expect(page).not.toContain('<Button variant="link" onClick={handleMarkAll}>');
     expect(page).not.toContain('bucketIndex === 0 && chipUnread > 0');

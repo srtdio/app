@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
   fetchActivityEntries: vi.fn(),
   readActivityBadge: vi.fn(),
   markEntryRead: vi.fn(),
+  markAllEntriesRead: vi.fn(),
   rpc: vi.fn<(...args: unknown[]) => Promise<{ data: null; error: null }>>(async () => ({
     data: null,
     error: null,
@@ -64,6 +65,7 @@ vi.mock('@/components/pages/activity/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/components/pages/activity/data')>()),
   fetchActivityEntries: (...args: unknown[]) => h.fetchActivityEntries(...args),
   markEntryRead: (...args: unknown[]) => h.markEntryRead(...args),
+  markAllEntriesRead: (...args: unknown[]) => h.markAllEntriesRead(...args),
 }));
 
 globalThis.ResizeObserver ??= class {
@@ -83,7 +85,7 @@ window.matchMedia ??= ((query: string) => ({
   dispatchEvent: () => false,
 })) as unknown as typeof window.matchMedia;
 
-import { NotificationsPage } from '@/components/pages/NotificationsPage';
+import { MARK_ALL_LABEL, NotificationsPage } from '@/components/pages/NotificationsPage';
 import { TopbarActionsProvider, useTopbarActionsValue } from '@/components/shell/topbar-actions';
 import {
   EMPTY_LINES,
@@ -228,6 +230,8 @@ beforeEach(() => {
   } satisfies LoadResult);
   h.readActivityBadge.mockReset().mockResolvedValue({ ok: true, data: { unread: 0, mentions: 0 } });
   h.markEntryRead.mockReset().mockResolvedValue({ ok: true, data: null });
+  h.markAllEntriesRead.mockReset().mockResolvedValue({ ok: true, data: undefined });
+  inboxUnread.count = 0;
   h.from.mockReset();
 });
 
@@ -483,7 +487,8 @@ describe('Activity: chips only, no catch-up rows (13 Nov 2026)', () => {
     expect(document.querySelector('[data-topbar-catch-up], [data-topbar-threads]')).toBeNull();
     expect(document.querySelector('[data-probe-sort]')?.childElementCount).toBe(0);
     expect(document.querySelector('[data-probe-primary]')?.childElementCount).toBe(0);
-    expect(document.querySelector('[data-activity-mark-all]')).toBeNull();
+    // Mark all as read (7 Dec 2026) is on the list, never in the top bar.
+    expect(document.querySelector('[data-probe-sort] [data-activity-mark-all]')).toBeNull();
     inboxUnread.count = 0;
   });
 
@@ -517,5 +522,57 @@ describe('Activity: chips only, no catch-up rows (13 Nov 2026)', () => {
       (b.textContent ?? '').replace(/\d+/g, '').trim(),
     );
     expect(labels).toEqual(['All', 'Unread', 'Mentions']);
+  });
+});
+
+describe('Activity: Mark all as read (7 Dec 2026)', () => {
+  function markAll(): HTMLButtonElement | null {
+    return document.querySelector<HTMLButtonElement>('[data-activity-mark-all]');
+  }
+
+  it('sits once, on the first day heading, as the words', async () => {
+    inboxUnread.count = 1;
+    render();
+    await settle();
+    expect(document.querySelectorAll('[data-activity-mark-all]')).toHaveLength(1);
+    const head = document.querySelector('[data-activity-head]');
+    expect(head?.querySelector('[data-activity-heading]')).not.toBeNull();
+    expect(markAll()?.textContent).toBe(MARK_ALL_LABEL);
+  });
+
+  it('a tap marks every unread entry read in one call and paints the rows read', async () => {
+    inboxUnread.count = 1;
+    const changed = vi.fn();
+    window.addEventListener(INBOX_CHANGED_EVENT, changed);
+    render();
+    await settle();
+    act(() => markAll()?.click());
+    await settle();
+    window.removeEventListener(INBOX_CHANGED_EVENT, changed);
+    expect(h.markAllEntriesRead).toHaveBeenCalledTimes(1);
+    expect(h.markAllEntriesRead).toHaveBeenCalledWith(expect.anything(), 'w1', expect.any(String));
+    expect(h.markEntryRead).not.toHaveBeenCalled();
+    expect(changed).toHaveBeenCalled();
+    const kept = peekActivityPage(activityPageKey('u1', 'w1', 'all', 'newest'));
+    expect(kept?.[0]?.readAt).toEqual(expect.any(String));
+  });
+
+  it('a failed save puts the rows back to unread', async () => {
+    inboxUnread.count = 1;
+    h.markAllEntriesRead.mockResolvedValue({ ok: false, error: { code: 'unknown', message: 'x' } });
+    render();
+    await settle();
+    act(() => markAll()?.click());
+    await settle();
+    const kept = peekActivityPage(activityPageKey('u1', 'w1', 'all', 'newest'));
+    expect(kept?.[0]?.readAt).toBeNull();
+  });
+
+  it('nothing unread: not there, and the heading is the plain one', async () => {
+    render();
+    await settle();
+    expect(markAll()).toBeNull();
+    expect(document.querySelector('[data-activity-head]')).toBeNull();
+    expect(document.querySelector('[data-activity-heading]')).not.toBeNull();
   });
 });

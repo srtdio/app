@@ -41,6 +41,8 @@ import {
   ACTIVITY_LOAD_FAILED,
   MARKED_READ_LABEL,
   markEntryRead,
+  markAllEntriesRead,
+  markAllTargets,
   mergeFresh,
   fetchActivityEntry,
   msUntilZonedMidnight,
@@ -75,6 +77,10 @@ import { ROW_HEIGHT, ROW_HEIGHT_PHONE } from '@/components/ui/layout';
 
 /** Failure copy for Mark all read: "Couldn't mark as read. {reason}" */
 const MARK_READ_FAILED = undoFailureTitle(MARKED_READ_LABEL);
+/** The list's Mark all as read words (7 Dec 2026). */
+export const MARK_ALL_LABEL = 'Mark all as read';
+/** Over the first heading's line, right: link's px-2 pulled out so the words end on the times' edge. */
+const MARK_ALL_PLACE = 'absolute -right-2 top-1/2 -translate-y-1/2';
 
 /** The page title: the surface is Activity. */
 export const ACTIVITY_TITLE = 'Activity';
@@ -532,6 +538,33 @@ export function NotificationsPage() {
     [workspaceId, newTrace, editItems, revertRead, toast, loadMentionCount],
   );
 
+  // Mark all as read (7 Dec 2026): the words at the top right of the list, on
+  // the first day heading. Every unread, unsnoozed entry in the workspace in one
+  // call (inbox_mark_all_read), whatever the chip; optimistic on screen, no
+  // toast, no Undo; tab catch-ups clear through INBOX_CHANGED_EVENT. Shows only
+  // while something is unread (hide what can't be done). No read on paint or tap.
+  const markAllRead = useCallback(() => {
+    if (workspaceId === null || totalUnread === 0) return;
+    const ids = new Set(markAllTargets(items, 'all', Date.now()).map((entry) => entry.id));
+    const stamp = new Date().toISOString();
+    editItems((prev) =>
+      prev.map((item) =>
+        ids.has(item.id) && item.readAt === null ? { ...item, readAt: stamp } : item,
+      ),
+    );
+    const traceId = newTrace();
+    void markAllEntriesRead(supabase, workspaceId, traceId).then((result) => {
+      if (!result.ok) {
+        logger.warn('notifications: mark all read failed', { trace_id: traceId });
+        revertRead(ids, stamp);
+        toast?.show({ title: MARK_READ_FAILED });
+        return;
+      }
+      void loadMentionCount();
+      window.dispatchEvent(new CustomEvent(INBOX_CHANGED_EVENT));
+    });
+  }, [workspaceId, totalUnread, items, editItems, newTrace, revertRead, toast, loadMentionCount]);
+
   // A row tap: every unread entry of the item read in one batch, then its
   // newest entry opens at its exact place (the row hands it over).
   const handleOpenGroup = useCallback(
@@ -750,9 +783,27 @@ export function NotificationsPage() {
                 data-activity-section={bucket.key}
                 className={ACTIVITY_SECTION}
               >
-                <Text as="h2" role="section" data-activity-heading="">
-                  {bucket.label}
-                </Text>
+                {bucketIndex === 0 && totalUnread > 0 ? (
+                  // The heading keeps its own height: the 44 tall Tool sits
+                  // over the line (absolute), its words on the times' right edge.
+                  <div data-activity-head="" className="relative flex items-center">
+                    <Text as="h2" role="section" data-activity-heading="">
+                      {bucket.label}
+                    </Text>
+                    <Button
+                      variant="link"
+                      data-activity-mark-all=""
+                      onClick={markAllRead}
+                      className={MARK_ALL_PLACE}
+                    >
+                      {MARK_ALL_LABEL}
+                    </Button>
+                  </div>
+                ) : (
+                  <Text as="h2" role="section" data-activity-heading="">
+                    {bucket.label}
+                  </Text>
+                )}
                 <div className={LIST_CARD_STACK}>
                   {bucket.groups.map((group, groupIndex) => {
                     const id = group[0]?.id ?? bucket.key;
