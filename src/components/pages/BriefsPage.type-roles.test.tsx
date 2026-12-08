@@ -75,7 +75,9 @@ vi.mock('@/lib/workspace-context-capability', () => ({
 vi.mock('@/lib/use-workspace-data-changed', () => ({ useWorkspaceDataChanged: () => {} }));
 vi.mock('@/components/pages/CreateBriefSheet', () => ({ CreateBriefSheet: () => null }));
 
-const TARGET_DATE = '2026-12-01';
+// Always a few days ahead of today: a fixed date turned into "Nd late" (the
+// bad token, not fg-3) once it passed, and failed main's CI from 1 Dec 2026.
+const TARGET_DATE = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
 
 function brief(over: Partial<BriefWithThumbnail> = {}): BriefWithThumbnail {
   return {
